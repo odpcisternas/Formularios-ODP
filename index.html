@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Acceso | Formularios ODP</title>
+
 <style>
 * { box-sizing: border-box; }
 
@@ -71,6 +72,7 @@ button {
 }
 </style>
 </head>
+
 <body>
 
 <div class="login">
@@ -95,17 +97,19 @@ button {
 function ingresar() {
     const pin = document.getElementById("pin").value;
 
-    if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
+    if (pin === "101313") {
+        window.location.href = "menu.html";
+    } else {
         document.getElementById("error").textContent =
-            "Ingresa un PIN de 6 dígitos.";
-        return;
+            "PIN incorrecto. Inténtalo nuevamente.";
     }
-
-    // Acceso provisional: solo valida el formato.
-    // La autenticación real debe implementarse en un servicio externo.
-    document.getElementById("error").textContent =
-        "El acceso protegido aún no está configurado.";
 }
+
+document.getElementById("pin").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        ingresar();
+    }
+});
 </script>
 
 </body>

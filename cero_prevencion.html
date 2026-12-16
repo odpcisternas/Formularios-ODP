@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CERO — Plan Preventivo</title>
+<style>
+:root{--bg:#f5f3ef;--surface:#fff;--border:#e2ded8;--text:#1a1816;--muted:#6b6560;--accent:#2563a8;--al:#dbeafe;--low:#166534;--lbg:#dcfce7;--high:#991b1b;--hbg:#fee2e2;--r:6px;--rl:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;padding:1rem}
+.wrap{max-width:760px;margin:0 auto}
+
+/* HEADER */
+.page-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:.8rem 1rem;margin-bottom:.75rem}
+.page-header h1{font-size:16px;font-weight:700;color:var(--accent);font-family:Georgia,serif}
+.page-header p{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ACTIONS */
+.actions{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap}
+.btn{padding:6px 13px;border-radius:var(--r);font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#1d4ed8}
+
+/* SECTIONS */
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:.8rem 1rem;margin-bottom:.6rem}
+.sec-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.6rem}
+
+/* GRIDS / FIELDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.f{display:flex;flex-direction:column;gap:2px}
+.f label{font-size:10px;color:var(--muted)}
+.f input,.f select,.f textarea{border:1px solid var(--border);border-radius:var(--r);padding:5px 8px;font-size:12px;background:var(--bg);color:var(--text);width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--al)}
+.f textarea{resize:vertical;min-height:48px}
+.divider{height:1px;background:var(--border);margin:8px 0}
+
+/* DATOS inline */
+.datos-inline{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.datos-inline .f{flex:1;min-width:120px}
+
+/* CEPILLADO */
+.cep-grid{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;margin-top:8px}
+.cep-label{font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.cep-label input[type=checkbox]{accent-color:var(--accent);cursor:pointer}
+.cep-input{border:1px solid var(--border);border-radius:var(--r);padding:4px 8px;font-size:12px;background:var(--bg);color:var(--text);width:100%}
+.cep-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--al)}
+
+/* DIETA */
+.dieta-punto{display:grid;grid-template-columns:14px 1fr;gap:6px;align-items:center;margin-bottom:5px}
+.dieta-punto span{font-size:12px;color:var(--muted);font-weight:700;text-align:right}
+
+/* HÁBITOS */
+.hab-list{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:8px}
+.hab-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);font-size:12px;cursor:pointer}
+.hab-item input[type=checkbox]{accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.hab-item label{cursor:pointer;line-height:1.3}
+
+/* FIRMA */
+.firma-box{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:center}
+.firma-inner{text-align:center;min-width:200px}
+.firma-line{border-top:1px solid #999;margin-bottom:6px;margin-top:2.5rem}
+.firma-nombre{font-size:13px;font-weight:700;color:var(--text)}
+.firma-cargo{font-size:11px;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1rem;right:1rem;background:var(--text);color:#fff;padding:8px 16px;border-radius:var(--r);font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+
+/* PRINT */
+@media print{
+  .actions{display:none!important}
+  body{padding:0;background:#fff;font-size:12px}
+  .wrap{max-width:100%}
+  .sec{break-inside:avoid;margin-bottom:.4rem;padding:.6rem .8rem}
+  .page-header{margin-bottom:.5rem;padding:.6rem .8rem}
+  .firma-box{margin-top:.8rem}
+}
+/* BW print */
+body.bw .hab-item,body.bw .sec,body.bw .page-header,body.bw .cep-input{background:#fff!important;border-color:#999!important}
+body.bw .page-header h1{color:#000!important}
+body.bw .hab-item{background:#f0f0f0!important}
+@media(max-width:600px){.g2,.g3,.hab-list{grid-template-columns:1fr}.cep-grid{grid-template-columns:1fr}.datos-inline{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="page-header">
+  <h1>Plan de Recomendaciones Preventivas — Programa CERO</h1>
+  <p>Dra. María José Cisternas · Cirujano Dentista — Odontopediatra</p>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" onclick="guardar()">💾 Guardar</button>
+  <button class="btn" onclick="limpiar()">🗑 Limpiar</button>
+  <button class="btn" onclick="imprimirColor()">🖨 Imprimir en color</button>
+  <button class="btn" onclick="imprimirBN()">⬛ Imprimir B/N</button>
+</div>
+
+<!-- DATOS DEL CONTROL -->
+<div class="sec">
+  <div class="sec-title">📋 Datos del control</div>
+  <div class="datos-inline">
+    <div class="f"><label>Nombre del paciente</label><input id="nombre" type="text" placeholder="Apellido, Nombre"></div>
+    <div class="f" style="max-width:100px"><label>Edad</label><input id="edad" type="text" placeholder="ej. 8 años"></div>
+    <div class="f" style="max-width:130px"><label>Fecha de atención</label><input id="fec_atencion" type="date"></div>
+    <div class="f" style="max-width:130px"><label>Riesgo determinado</label>
+      <select id="riesgo"><option value="">—</option><option>Bajo riesgo</option><option>Alto riesgo</option></select>
+    </div>
+  </div>
+</div>
+
+<!-- 1. HIGIENE -->
+<div class="sec">
+  <div class="sec-title">💧 1. Higiene bucal</div>
+  <div class="g3" style="margin-bottom:10px">
+    <div class="f">
+      <label>Tipo de cepillo</label>
+      <select id="tipo_cepillo">
+        <option value="">—</option>
+        <option>Cabeza pequeña / suave (0–3 años)</option>
+        <option>Cepillo infantil suave (3–6 años)</option>
+        <option>Cepillo adulto suave (6+ años)</option>
+        <option>Cepillo eléctrico</option>
+        <option>Gasa / dedal silicona (lactante)</option>
+        <option>Otro (ver observaciones)</option>
+      </select>
+    </div>
+    <div class="f">
+      <label>Tipo de pasta</label>
+      <select id="tipo_pasta">
+        <option value="">—</option>
+        <option>Pasta 1.100 ppm flúor (pasta de niños)</option>
+        <option>Pasta 1.450 ppm flúor (pasta de adulto)</option>
+        <option>Pasta 2.500 ppm flúor (Caristop Sensitive)</option>
+        <option>Pasta 5.000 ppm flúor (Caristop 5.000)</option>
+        <option>Sin pasta (sin dientes erupcionados)</option>
+      </select>
+    </div>
+    <div class="f">
+      <label>Dosis de pasta</label>
+      <select id="dosis_pasta">
+        <option value="">—</option>
+        <option>Grano de arroz / punta cepillo (&lt;2 años)</option>
+        <option>Arveja (2 años o más)</option>
+        <option>No aplica</option>
+      </select>
+    </div>
+  </div>
+
+  <p style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px">Momentos de cepillado indicados</p>
+  <div class="cep-grid">
+    <label class="cep-label"><input type="checkbox" id="cep_desayuno"> Después del desayuno</label>
+    <input class="cep-input" id="obs_cep_desayuno" type="text" placeholder="Indicación específica...">
+    <label class="cep-label"><input type="checkbox" id="cep_almuerzo"> Después del almuerzo</label>
+    <input class="cep-input" id="obs_cep_almuerzo" type="text" placeholder="Indicación específica...">
+    <label class="cep-label"><input type="checkbox" id="cep_noche"> Antes de acostarse</label>
+    <input class="cep-input" id="obs_cep_noche" type="text" placeholder="Indicación específica...">
+    <label class="cep-label"><input type="checkbox" id="cep_otro"> Otro momento</label>
+    <input class="cep-input" id="obs_cep_otro" type="text" placeholder="Especificar...">
+  </div>
+
+  <div class="f" style="margin-top:8px">
+    <label>Observaciones higiene</label>
+    <textarea id="obs_hig" placeholder="Técnica, instrumentos adicionales, acuerdos..."></textarea>
+  </div>
+</div>
+
+<!-- 2. DIETA -->
+<div class="sec">
+  <div class="sec-title">🥗 2. Dieta</div>
+  <p style="font-size:11px;color:var(--muted);margin-bottom:8px">Recomendaciones principales de dieta para este paciente:</p>
+  <div class="dieta-punto"><span>1.</span><input id="dieta_1" type="text" placeholder="Recomendación de dieta..."></div>
+  <div class="dieta-punto"><span>2.</span><input id="dieta_2" type="text" placeholder="Recomendación de dieta..."></div>
+  <div class="dieta-punto"><span>3.</span><input id="dieta_3" type="text" placeholder="Recomendación de dieta..."></div>
+</div>
+
+<!-- 3. HÁBITOS -->
+<div class="sec">
+  <div class="sec-title">⚠ 3. Malos hábitos presentes</div>
+  <div class="hab-list">
+    <div class="hab-item"><input type="checkbox" id="h_suc"><label for="h_suc">Succión digital</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_chu"><label for="h_chu">Chupete / mamadera</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_resp"><label for="h_resp">Respiración bucal</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_brux"><label for="h_brux">Bruxismo</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_oni"><label for="h_oni">Onicofagia</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_interp"><label for="h_interp">Interposición de objetos</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_leng"><label for="h_leng">Interposición lingual</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_mal"><label for="h_mal">Maloclusión</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_anq"><label for="h_anq">Anquiloglosia</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_dro"><label for="h_dro">Tabaco / alcohol / drogas</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_pie"><label for="h_pie">Piercing oral</label></div>
+    <div class="hab-item"><input type="checkbox" id="h_otro"><label for="h_otro">Otro hábito</label></div>
+  </div>
+  <div class="f">
+    <label>Recomendación entregada</label>
+    <textarea id="rec_habitos" placeholder="Recomendaciones generales entregadas sobre los hábitos marcados..."></textarea>
+  </div>
+</div>
+
+<!-- FIRMA -->
+<div class="sec">
+  <div class="firma-box">
+    <div class="firma-inner">
+      <div class="firma-line"></div>
+      <div class="firma-nombre">Dra. María José Cisternas</div>
+      <div class="firma-cargo">Cirujano Dentista — Odontopediatra</div>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='cero_prev_v3';
+const TF=['nombre','edad','fec_atencion','riesgo','tipo_cepillo','tipo_pasta','dosis_pasta',
+  'obs_cep_desayuno','obs_cep_almuerzo','obs_cep_noche','obs_cep_otro','obs_hig',
+  'dieta_1','dieta_2','dieta_3','rec_habitos'];
+const CF=['cep_desayuno','cep_almuerzo','cep_noche','cep_otro',
+  'h_suc','h_chu','h_resp','h_brux','h_oni','h_interp','h_leng','h_mal','h_anq','h_dro','h_pie','h_otro'];
+
+function recopilar(){
+  const d={};
+  TF.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value});
+  CF.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.checked});
+  return d;
+}
+function recargar(d){
+  TF.forEach(id=>{const el=document.getElementById(id);if(el)el.value=d[id]||''});
+  CF.forEach(id=>{const el=document.getElementById(id);if(el)el.checked=!!d[id]});
+}
+function guardar(){localStorage.setItem(KEY,JSON.stringify(recopilar()));toast('Guardado ✓')}
+function limpiar(){if(!confirm('¿Limpiar todos los campos?'))return;localStorage.removeItem(KEY);location.reload()}
+function imprimirColor(){document.body.classList.remove('bw');window.print()}
+function imprimirBN(){document.body.classList.add('bw');window.print();setTimeout(()=>document.body.classList.remove('bw'),1000)}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)recargar(d)}catch(e){}
+</script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recetario Odontopediátrico · DS 466</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap');
+
+  :root {
+    --azul: #1a3a5c; --azul-medio: #2c5282; --celeste: #4a90a4;
+    --celeste-claro: #e8f4f8; --gris: #f7f9fc; --borde: #d0dce8;
+    --texto: #1e293b; --rojo: #c0392b; --verde: #1e7e4a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Sans 3', sans-serif; background: #d8e2ee; color: var(--texto); }
+
+  .app-shell { display: grid; grid-template-columns: 330px 1fr; min-height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { background: white; border-right: 1px solid var(--borde); display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; overflow-y: auto; }
+  .sidebar-header { background: var(--azul); color: white; padding: 14px 16px 10px; flex-shrink: 0; }
+  .sidebar-header h1 { font-family: 'Playfair Display', serif; font-size: 0.98rem; font-weight: 700; }
+  .sidebar-header p  { font-size: 0.67rem; opacity: 0.6; margin-top: 2px; }
+
+  .sidebar-body { flex: 1; overflow-y: auto; padding: 11px 14px; display: flex; flex-direction: column; gap: 11px; }
+
+  .sec-label { font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--azul-medio); display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+  .sec-label::after { content:''; flex:1; height:1px; background: var(--borde); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .span2  { grid-column: 1/-1; }
+  .fg     { display: flex; flex-direction: column; gap: 3px; }
+
+  label { font-size: 0.66rem; font-weight: 600; color: var(--azul-medio); text-transform: uppercase; letter-spacing: 0.4px; }
+  input, select, textarea { padding: 6px 8px; border: 1.5px solid var(--borde); border-radius: 6px; font-family: 'Source Sans 3', sans-serif; font-size: 0.85rem; color: var(--texto); background: var(--gris); width: 100%; transition: border-color 0.18s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--celeste); background: white; }
+  textarea { resize: vertical; min-height: 46px; }
+
+  .req-badge { font-size: 0.6rem; color: var(--rojo); font-weight: 700; margin-left: 3px; }
+
+  /* med lista */
+  .meds-lista { display: flex; flex-direction: column; gap: 6px; }
+  .med-item { border: 1.5px solid var(--borde); border-radius: 7px; padding: 7px 9px; background: var(--gris); display: flex; gap: 6px; align-items: flex-start; }
+  .med-item-info { flex: 1; min-width: 0; }
+  .med-item-nombre { font-weight: 700; color: var(--azul); font-size: 0.81rem; }
+  .med-item-pres   { font-size: 0.71rem; color: #6b7280; margin-top: 1px; }
+  .med-item-dosis  { display: inline-block; margin-top: 3px; padding: 1px 7px; background: var(--azul); color: white; border-radius: 20px; font-size: 0.67rem; font-weight: 600; }
+  .med-item-ind    { font-size: 0.7rem; color: #4b5563; margin-top: 3px; white-space: pre-wrap; }
+  .med-item-alerta { font-size: 0.67rem; color: var(--rojo); margin-top: 2px; }
+  .btn-eliminar { background: none; border: 1.5px solid #fca5a5; color: var(--rojo); border-radius: 5px; padding: 2px 6px; cursor: pointer; font-size: 0.67rem; font-weight: 700; flex-shrink: 0; transition: background 0.15s; }
+  .btn-eliminar:hover { background: #fee2e2; }
+  .btn-agregar { width: 100%; padding: 7px; border: 2px dashed var(--celeste); border-radius: 7px; background: var(--celeste-claro); color: var(--azul-medio); font-family: 'Source Sans 3', sans-serif; font-size: 0.81rem; font-weight: 600; cursor: pointer; transition: all 0.18s; margin-top: 2px; }
+  .btn-agregar:hover { background: #c5e4f0; border-color: var(--azul-medio); }
+
+  /* sidebar footer */
+  .sidebar-footer { padding: 9px 14px 12px; border-top: 1px solid var(--borde); flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+  .btn { padding: 7px 14px; border-radius: 7px; border: none; cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 0.83rem; font-weight: 600; transition: all 0.18s; display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; }
+  .btn-primary  { background: var(--azul); color: white; }
+  .btn-primary:hover { background: var(--azul-medio); }
+  .btn-success  { background: var(--verde); color: white; }
+  .btn-success:hover { background: #166638; }
+  .btn-secondary { background: white; color: var(--azul); border: 1.5px solid var(--borde); }
+  .btn-secondary:hover { border-color: var(--celeste); }
+  .btn-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  /* ── PREVIEW ── */
+  .preview-area { display: flex; flex-direction: column; align-items: center; padding: 18px 18px 40px; gap: 12px; }
+  .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; width: 100%; max-width: 680px; }
+  .toolbar-title { font-family: 'Playfair Display', serif; color: var(--azul); font-size: 0.92rem; flex: 1; }
+  .toggle-bw { display: flex; align-items: center; gap: 5px; background: white; border: 1.5px solid var(--borde); border-radius: 20px; padding: 4px 11px; cursor: pointer; font-size: 0.73rem; font-weight: 600; color: var(--azul-medio); transition: all 0.18s; user-select: none; }
+  .toggle-bw:hover { border-color: var(--celeste); }
+  .toggle-bw.bw-on { background: #374151; color: white; border-color: #374151; }
+  .print-group { display: flex; gap: 5px; }
+  .pbtn { padding: 5px 11px; border-radius: 7px; border: none; cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 0.76rem; font-weight: 600; display: flex; align-items: center; gap: 4px; transition: all 0.18s; }
+  .pbtn-color { background: var(--azul); color: white; }
+  .pbtn-color:hover { background: var(--azul-medio); }
+  .pbtn-bw    { background: #374151; color: white; }
+  .pbtn-bw:hover { background: #1f2937; }
+  .pbtn-copy  { background: var(--verde); color: white; }
+  .pbtn-copy:hover { background: #166638; }
+
+  /* ── HOJA CARTA ── */
+  .hoja { width: 680px; background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.14); border-radius: 3px; padding: 26px 32px 24px; font-size: 10pt; line-height: 1.45; position: relative; }
+  .hoja-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 560px; color: #9ca3af; gap: 10px; }
+  .hoja-empty .ico { font-size: 2.6rem; }
+  .hoja-empty p { font-size: 0.82rem; text-align: center; max-width: 230px; line-height: 1.5; }
+
+  /* ── normativa badge ── */
+  .norma-badge { font-size: 6.5pt; color: #9ca3af; text-align: right; margin-bottom: 6px; letter-spacing: 0.2px; }
+
+  /* ── cabecera ── */
+  .rp-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 8px; border-bottom: 2.5px solid var(--azul); margin-bottom: 9px; }
+  .rp-titulo  { font-family: 'Playfair Display', serif; font-size: 12pt; font-weight: 700; color: var(--azul); }
+  .rp-subtit  { font-size: 7.5pt; color: #6b7280; margin-top: 1px; }
+  .rp-medico  { text-align: right; font-size: 7.5pt; color: var(--azul-medio); line-height: 1.5; }
+
+  /* ── bloque prescriptor (art. 38 letra a) ── */
+  .rp-prescriptor {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 3px 10px; background: #eef4fb; border: 1px solid var(--borde);
+    border-radius: 5px; padding: 6px 10px; margin-bottom: 8px;
+    font-size: 7.5pt;
+  }
+  .rp-prescriptor .rp-full { grid-column: 1/-1; }
+
+  /* ── bloque paciente (art. 38 letra b) ── */
+  .rp-paciente { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3px 10px; padding: 6px 10px; background: var(--gris); border: 1px solid var(--borde); border-radius: 5px; margin-bottom: 11px; }
+
+  .rp-dato strong { display: block; font-size: 6pt; text-transform: uppercase; letter-spacing: 0.4px; color: var(--azul-medio); }
+  .rp-dato span   { font-size: 8.5pt; }
+
+  /* ── cuerpo Rp/ ── */
+  .rp-symbol { font-family: 'Playfair Display', serif; font-size: 14pt; color: var(--azul); margin-bottom: 5px; }
+  .rp-med-item { padding: 6px 0; border-bottom: 1px solid var(--borde); }
+  .rp-med-item:last-child { border-bottom: none; }
+  .rp-med-num    { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--celeste); margin-bottom: 2px; }
+  .rp-med-nombre { font-family: 'Playfair Display', serif; font-size: 11pt; font-weight: 700; color: var(--azul); }
+  .rp-med-pres   { font-size: 8pt; color: #6b7280; margin-top: 1px; }
+  .rp-med-ind    { font-size: 8.5pt; color: #374151; margin-top: 4px; white-space: pre-wrap; line-height: 1.5; }
+
+  /* ── pie: firma + fecha (art. 38 letras e y f) ── */
+  .rp-footer { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 10px; border-top: 1px solid var(--borde); }
+  .rp-firma-linea { border-top: 1px solid #333; margin-top: 40px; padding-top: 5px; font-size: 7pt; color: #4b5563; text-align: center; }
+  .rp-fecha { text-align: right; font-size: 7.5pt; color: #6b7280; padding-top: 4px; }
+
+  /* ── nota legal ── */
+  .rp-nota-legal { margin-top: 10px; padding: 5px 8px; border: 1px dashed #c8d8e8; border-radius: 4px; font-size: 6.5pt; color: #9ca3af; line-height: 1.4; }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,24,44,0.6); z-index: 300; justify-content: center; align-items: flex-start; padding: 20px 14px; overflow-y: auto; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: 13px; padding: 22px; width: 100%; max-width: 680px; box-shadow: 0 18px 55px rgba(0,0,0,0.28); position: relative; margin: auto; }
+  .modal h3 { font-family: 'Playfair Display', serif; color: var(--azul); font-size: 1.04rem; margin-bottom: 13px; }
+  .modal-close { position: absolute; top: 13px; right: 13px; background: none; border: none; font-size: 1.15rem; cursor: pointer; color: #9ca3af; }
+  .modal-close:hover { color: var(--texto); }
+
+  .cat-tabs { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+  .cat-tab { padding: 4px 10px; border-radius: 20px; border: 1.5px solid var(--borde); background: white; cursor: pointer; font-size: 0.74rem; font-weight: 600; color: var(--azul-medio); transition: all 0.15s; }
+  .cat-tab.active { background: var(--azul); color: white; border-color: var(--azul); }
+
+  .med-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(162px,1fr)); gap: 6px; max-height: 195px; overflow-y: auto; margin-bottom: 12px; }
+  .med-card { border: 2px solid var(--borde); border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: all 0.15s; background: var(--gris); }
+  .med-card:hover    { border-color: var(--celeste); background: var(--celeste-claro); }
+  .med-card.selected { border-color: var(--azul); background: var(--celeste-claro); box-shadow: 0 0 0 2px rgba(26,58,92,0.1); }
+  .mc-nombre { font-weight: 700; font-size: 0.81rem; color: var(--azul); }
+  .mc-tipo   { font-size: 0.68rem; color: #6b7280; margin-top: 1px; }
+
+  .dosis-box { background: linear-gradient(135deg, var(--azul), var(--azul-medio)); color: white; border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+  .dosis-box h4  { font-size: 0.74rem; opacity: 0.78; margin-bottom: 4px; }
+  .dosis-valor   { font-size: 1.8rem; font-weight: 700; }
+  .dosis-detalle { font-size: 0.75rem; opacity: 0.76; margin-top: 2px; }
+  .dosis-alerta  { margin-top: 6px; background: rgba(255,255,255,0.15); border-radius: 5px; padding: 4px 8px; font-size: 0.73rem; }
+
+  .pos-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin-top: 5px; }
+  .pos-btn { padding: 7px; border: 2px solid var(--borde); border-radius: 7px; cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 0.75rem; font-weight: 600; color: var(--azul-medio); background: white; text-align: center; transition: all 0.15s; }
+  .pos-btn:hover    { border-color: var(--celeste); background: var(--celeste-claro); }
+  .pos-btn.selected { border-color: var(--azul); background: var(--azul); color: white; }
+  .pos-btn small    { display: block; font-weight: 300; font-size: 0.66rem; opacity: 0.82; }
+
+  .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .mbtn { padding: 8px 17px; border-radius: 7px; border: none; cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 0.83rem; font-weight: 600; transition: all 0.18s; }
+  .mbtn-ok  { background: var(--azul); color: white; }
+  .mbtn-ok:hover  { background: var(--azul-medio); }
+  .mbtn-can { background: white; color: var(--azul); border: 1.5px solid var(--borde); }
+  .mbtn-can:hover { border-color: var(--celeste); }
+
+  /* ── IMPRESIÓN ── */
+  @media print {
+    @page { size: letter; margin: 14mm 17mm; }
+    body { background: white !important; }
+    .sidebar, .toolbar, .modal-overlay { display: none !important; }
+    .app-shell { display: block !important; }
+    .preview-area { padding: 0 !important; align-items: stretch !important; background: white !important; }
+    .hoja { width: 100% !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; font-size: 10pt !important; }
+    .hoja-empty { display: none !important; }
+
+    /* color */
+    body.print-color .rp-titulo, body.print-color .rp-symbol, body.print-color .rp-med-nombre { color: var(--azul) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.print-color .rp-header { border-bottom-color: var(--azul) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.print-color .rp-paciente { background: var(--gris) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.print-color .rp-prescriptor { background: #eef4fb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.print-color .rp-med-num { color: var(--celeste) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    /* b&n */
+    body.print-bw .rp-titulo, body.print-bw .rp-symbol, body.print-bw .rp-med-nombre { color: #000 !important; }
+    body.print-bw .rp-header { border-bottom-color: #000 !important; border-bottom-width: 2px !important; }
+    body.print-bw .rp-paciente { background: #f0f0f0 !important; border: 1px solid #bbb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.print-bw .rp-prescriptor { background: #ebebeb !important; border: 1px solid #bbb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.print-bw .rp-med-num { color: #555 !important; }
+    body.print-bw .rp-medico, body.print-bw .rp-dato strong { color: #333 !important; }
+    body.print-bw .rp-med-pres, body.print-bw .rp-med-ind, body.print-bw .rp-fecha { color: #222 !important; }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body class="print-color">
+
+<div class="app-shell">
+
+  <!-- ════ SIDEBAR ════ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>Recetario Odontopediátrico</h1>
+      <p>Conforme al Artículo 38° · Decreto Supremo N° 466/1984 · MINSAL</p>
+    </div>
+
+    <div class="sidebar-body">
+
+      <!-- ── PRESCRIPTOR (DS 466, art. 38 letra a) ── -->
+      <div>
+        <div class="sec-label">Prescriptor <span class="req-badge">Obligatorio · Art. 38 a)</span></div>
+        <div class="grid2">
+          <div class="fg span2">
+            <label>Nombre completo <span class="req-badge">*</span></label>
+            <input type="text" id="med-nombre" placeholder="Dr./Dra. Nombre Apellido">
+          </div>
+          <div class="fg">
+            <label>RUT <span class="req-badge">*</span></label>
+            <input type="text" id="med-rut" placeholder="12.345.678-9">
+          </div>
+          <div class="fg">
+            <label>Profesión <span class="req-badge">*</span></label>
+            <select id="med-profesion">
+              <option value="Cirujano Dentista">Cirujano Dentista</option>
+              <option value="Médico Cirujano">Médico Cirujano</option>
+              <option value="Médico Veterinario">Médico Veterinario</option>
+              <option value="Matrona">Matrona</option>
+            </select>
+          </div>
+          <div class="fg span2">
+            <label>Domicilio / Centro <span class="req-badge">*</span></label>
+            <input type="text" id="med-domicilio" placeholder="Av. Ejemplo 123, Comuna, Ciudad">
+          </div>
+          <div class="fg span2">
+            <label>REG-SIS N° (Superintendencia de Salud)</label>
+            <input type="text" id="med-regsis" placeholder="REG-SIS Nº: 000000">
+          </div>
+          <div class="fg span2">
+            <label>Teléfono de contacto</label>
+            <input type="text" id="med-telefono" placeholder="+56 9 1234 5678">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PACIENTE (DS 466, art. 38 letra b) ── -->
+      <div>
+        <div class="sec-label">Paciente <span class="req-badge">Obligatorio · Art. 38 b)</span></div>
+        <div class="grid2">
+          <div class="fg span2">
+            <label>Nombre completo <span class="req-badge">*</span></label>
+            <input type="text" id="pac-nombre" placeholder="Nombre Apellido Apellido">
+          </div>
+          <div class="fg">
+            <label>RUT <span class="req-badge">*</span></label>
+            <input type="text" id="pac-rut" placeholder="12.345.678-9">
+          </div>
+          <div class="fg">
+            <label>Edad</label>
+            <input type="text" id="pac-edad" placeholder="Ej: 4 años">
+          </div>
+          <div class="fg span2">
+            <label>Domicilio <span class="req-badge">*</span></label>
+            <input type="text" id="pac-domicilio" placeholder="Calle, N°, Comuna">
+          </div>
+          <div class="fg span2">
+            <label>Peso (kg) — para cálculo de dosis</label>
+            <input type="number" id="pac-peso" placeholder="Ej: 18" min="2" max="100" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MEDICAMENTOS (DS 466, art. 38 letra c) ── -->
+      <div style="flex:1;">
+        <div class="sec-label">Prescripción <span class="req-badge">Obligatorio · Art. 38 c)</span></div>
+        <div class="meds-lista" id="meds-lista">
+          <p id="meds-empty" style="color:#9ca3af;font-size:0.74rem;text-align:center;padding:7px 0;">
+            Sin medicamentos. Agrega uno abajo.
+          </p>
+        </div>
+        <button class="btn-agregar" onclick="abrirModal()">＋ Agregar medicamento</button>
+      </div>
+
+    </div><!-- /sidebar-body -->
+
+    <div class="sidebar-footer">
+      <button class="btn btn-primary" onclick="generarReceta()">📄 Generar Receta</button>
+      <div class="btn-row2">
+        <button class="btn btn-success" onclick="copiarReceta()">📋 Copiar</button>
+        <button class="btn btn-secondary" onclick="limpiarTodo()">🗑 Limpiar</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════ PREVIEW ════ -->
+  <main class="preview-area">
+    <div class="toolbar">
+      <span class="toolbar-title">Vista previa · Hoja carta</span>
+      <button class="toggle-bw" id="btn-toggle-bw" onclick="toggleVistaColor()">⬜ Ver en B&amp;N</button>
+      <div class="print-group">
+        <button class="pbtn pbtn-color" onclick="imprimirColor()">🖨 Color</button>
+        <button class="pbtn pbtn-bw"    onclick="imprimirBN()">🖨 B&amp;N</button>
+        <button class="pbtn pbtn-copy"  onclick="copiarReceta()">📋 Copiar</button>
+      </div>
+    </div>
+
+    <div class="hoja" id="hoja">
+      <div class="hoja-empty" id="hoja-empty">
+        <div class="ico">📋</div>
+        <p>Completa los datos y presiona <strong>Generar Receta</strong> para ver la vista previa aquí.</p>
+      </div>
+
+      <div id="hoja-contenido" class="hidden">
+
+        <div class="norma-badge">Receta Simple · Conforme DS N° 466/1984, Art. 38° · Ministerio de Salud, Chile</div>
+
+        <!-- cabecera -->
+        <div class="rp-header">
+          <div>
+            <div class="rp-titulo">Receta Médica · Odontopediatría</div>
+            <div class="rp-subtit" id="rp-domicilio-med"></div>
+          </div>
+          <div class="rp-medico" id="rp-medico-box"></div>
+        </div>
+
+        <!-- prescriptor (art. 38 a) -->
+        <div class="rp-prescriptor" id="rp-prescriptor"></div>
+
+        <!-- paciente (art. 38 b) -->
+        <div class="rp-paciente" id="rp-paciente"></div>
+
+        <!-- prescripción (art. 38 c) -->
+        <div class="rp-symbol">Rp/</div>
+        <div id="rp-meds-lista"></div>
+
+        <!-- pie: firma + fecha (art. 38 e, f) -->
+        <div class="rp-footer">
+          <div><div class="rp-firma-linea" id="rp-firma">Firma y Timbre del Profesional</div></div>
+          <div><div class="rp-fecha" id="rp-fecha"></div></div>
+        </div>
+
+        <!-- nota legal -->
+        <div class="rp-nota-legal">
+          Receta extendida conforme al Art. 38° del D.S. N° 466/1984 (Reglamento de Farmacias, MINSAL) y al Art. 101° del Código Sanitario.
+          Los cirujanos dentistas sólo pueden prescribir medicamentos necesarios para la atención odontológica inmediata y/o tratamiento posterior (Art. 35° D.S. 466/1984).
+          Vigencia: según indicación del prescriptor. La falsificación de este instrumento es delito (Art. 197° Código Penal).
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ════ MODAL ════ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="cerrarModal()">✕</button>
+    <h3>Agregar Medicamento</h3>
+
+    <div class="cat-tabs" id="modal-cat-tabs">
+      <button class="cat-tab active" onclick="filtrarCat('todos',this)">Todos</button>
+      <button class="cat-tab" onclick="filtrarCat('analgesico',this)">Analgésicos</button>
+      <button class="cat-tab" onclick="filtrarCat('aine',this)">AINEs</button>
+      <button class="cat-tab" onclick="filtrarCat('antibiotico',this)">Antibióticos</button>
+      <button class="cat-tab" onclick="filtrarCat('antifungico',this)">Antifúngicos</button>
+      <button class="cat-tab" onclick="filtrarCat('antiviral',this)">Antivirales</button>
+    </div>
+    <div class="med-grid" id="modal-med-grid"></div>
+
+    <div id="modal-pres-sec" class="hidden" style="margin-bottom:8px;">
+      <label>Presentación</label>
+      <select id="modal-pres-select" onchange="modalCalcDosis()" style="margin-top:4px;"></select>
+    </div>
+    <div id="modal-frec-sec" class="hidden" style="margin-bottom:4px;">
+      <label>Frecuencia</label>
+      <div class="pos-grid" id="modal-frec-grid"></div>
+    </div>
+    <div id="modal-dosis-box" class="hidden">
+      <div class="dosis-box">
+        <h4>Dosis por toma</h4>
+        <div class="dosis-valor"  id="modal-dosis-valor">—</div>
+        <div class="dosis-detalle" id="modal-dosis-detalle"></div>
+        <div class="dosis-alerta"  id="modal-dosis-alerta" style="display:none"></div>
+      </div>
+    </div>
+    <div id="modal-ind-sec" class="hidden" style="margin-top:10px;">
+      <div class="fg">
+        <label>Indicaciones (posología, vía de administración, duración) <span class="req-badge">Art. 38 c) *</span></label>
+        <textarea id="modal-indicaciones" placeholder="Ej: Vía oral. Administrar con alimentos. 5 ml cada 8 horas por 7 días."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="mbtn mbtn-ok"  onclick="agregarMed()">✓ Agregar a la receta</button>
+      <button class="mbtn mbtn-can" onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MEDICAMENTOS = [
+  { id:'paracetamol', nombre:'Paracetamol', categoria:'analgesico', tipo:'Analgésico / Antipirético',
+    esAnalgesico:true, dosis_mg_kg:{min:10,max:15}, dosis_max_dia_mg:2600,
+    frecuencias:[{label:'Cada 6h',horas:6},{label:'Cada 8h',horas:8}],
+    presentaciones:[{label:'Jarabe 120 mg/5 ml',mgPorMl:24},{label:'Jarabe 150 mg/5 ml',mgPorMl:30},{label:'Jarabe 160 mg/5 ml',mgPorMl:32},{label:'Gotas 100 mg/ml',mgPorMl:100}]},
+  { id:'ibuprofeno', nombre:'Ibuprofeno', categoria:'aine', tipo:'AINE – Antiinflamatorio / Analgésico',
+    esAnalgesico:true, dosis_mg_kg:{min:5,max:10}, dosis_max_dia_mg:40,
+    frecuencias:[{label:'Cada 6h',horas:6},{label:'Cada 8h',horas:8}],
+    presentaciones:[{label:'Suspensión 100 mg/5 ml',mgPorMl:20},{label:'Suspensión 200 mg/5 ml (Forte)',mgPorMl:40},{label:'Comprimidos 200 mg',esComprimido:true,mgComp:200},{label:'Comprimidos 400 mg',esComprimido:true,mgComp:400}]},
+  { id:'diclofenaco', nombre:'Diclofenaco', categoria:'aine', tipo:'AINE alternativo (>10 kg)',
+    esAnalgesico:true, dosis_mg_kg:{min:0.5,max:2},
+    frecuencias:[{label:'Cada 8h',horas:8},{label:'Cada 12h',horas:12}],
+    presentaciones:[{label:'Gotas 15 mg/ml',mgPorMl:15,esGotas:true,gotasPorMl:24},{label:'Comprimidos 25 mg',esComprimido:true,mgComp:25}]},
+  { id:'amoxicilina', nombre:'Amoxicilina', categoria:'antibiotico', tipo:'Antibiótico – Primera elección',
+    esAnalgesico:false, dosis_mg_kg_dia:50, dosis_max_dosis_mg:500,
+    frecuencias:[{label:'Cada 8h',horas:8,dosisAlDia:3},{label:'Cada 12h',horas:12,dosisAlDia:2}],
+    presentaciones:[{label:'Suspensión 125 mg/5 ml',mgPorMl:25},{label:'Suspensión 250 mg/5 ml',mgPorMl:50},{label:'Suspensión 500 mg/5 ml',mgPorMl:100}]},
+  { id:'amoxicilina_clav', nombre:'Amoxicilina + Ác. Clavulánico', categoria:'antibiotico', tipo:'Antibiótico – Segunda elección',
+    esAnalgesico:false, dosis_mg_kg_dia:50, dosis_max_dosis_mg:500,
+    frecuencias:[{label:'Cada 8h (4:1)',horas:8,dosisAlDia:3},{label:'Cada 12h (7:1)',horas:12,dosisAlDia:2}],
+    presentaciones:[{label:'Suspensión 250/62,5 mg/5 ml',mgPorMl:50},{label:'Suspensión 400/57 mg/5 ml',mgPorMl:80}]},
+  { id:'azitromicina', nombre:'Azitromicina', categoria:'antibiotico', tipo:'Antibiótico – Macrólido',
+    esAnalgesico:false, dosis_mg_kg_dia:10, dosis_max_dosis_mg:500,
+    frecuencias:[{label:'Cada 24h',horas:24,dosisAlDia:1}],
+    presentaciones:[{label:'Suspensión 200 mg/5 ml',mgPorMl:40}]},
+  { id:'metronidazol', nombre:'Metronidazol', categoria:'antibiotico', tipo:'Antibiótico anaerobios',
+    esAnalgesico:false, dosis_mg_kg_dia:35, dosis_max_dosis_mg:500,
+    frecuencias:[{label:'Cada 8h',horas:8,dosisAlDia:3},{label:'Cada 12h',horas:12,dosisAlDia:2}],
+    presentaciones:[{label:'Jarabe 125 mg/5 ml',mgPorMl:25},{label:'Comprimidos 250 mg',esComprimido:true,mgComp:250},{label:'Comprimidos 500 mg',esComprimido:true,mgComp:500}]},
+  { id:'clindamicina', nombre:'Clindamicina', categoria:'antibiotico', tipo:'Antibiótico – Alérgicos penicilina',
+    esAnalgesico:false, dosis_mg_kg_dia:20, dosis_max_dosis_mg:300,
+    frecuencias:[{label:'Cada 8h',horas:8,dosisAlDia:3},{label:'Cada 6h',horas:6,dosisAlDia:4}],
+    presentaciones:[{label:'Cápsulas 300 mg',esComprimido:true,mgComp:300}]},
+  { id:'miconazol', nombre:'Miconazol Gel (Daktarin)', categoria:'antifungico', tipo:'Antifúngico oral – 1ª elección',
+    esDosisEspecial:true, frecuencias:[{label:'Cada 6h',horas:6}], presentaciones:[{label:'Daktarin Gel 2% (20 mg/ml)',mgPorMl:20}],
+    dosisEspecialFn(p){ const mg=p<10?25:50; return{ml:(mg/20).toFixed(1),detalle:`${mg} mg · ${p<10?'¼ cucharita':'½ cucharita'}`}; }},
+  { id:'nistatina', nombre:'Nistatina', categoria:'antifungico', tipo:'Antifúngico – Alternativa económica',
+    esDosisEspecial:true, frecuencias:[{label:'Cada 6h',horas:6}], presentaciones:[{label:'Suspensión 100.000 UI/ml'}],
+    dosisEspecialFn(p){ let ml,d; if(p<2){ml='1';d='100.000 UI (neonato)';}else if(p<10){ml='1';d='100.000 UI (lactante)';}else{ml='4–6';d='400.000–600.000 UI';} return{ml,detalle:d}; }},
+  { id:'aciclovir', nombre:'Aciclovir', categoria:'antiviral', tipo:'Antiviral – Herpes / GEH',
+    esAnalgesico:false, dosis_mg_kg_dia:80, dosis_max_dosis_mg:800,
+    frecuencias:[{label:'Cada 6h (×4/día)',horas:6,dosisAlDia:4}],
+    presentaciones:[{label:'Suspensión 200 mg/5 ml',mgPorMl:40},{label:'Comprimidos 400 mg',esComprimido:true,mgComp:400}]},
+];
+
+let medicamentosReceta=[], modalMed=null, modalPres=null, modalFrec=null, modalCat='todos', vistaBN=false;
+
+// ── B&N toggle ──
+function toggleVistaColor(){
+  vistaBN=!vistaBN;
+  const h=document.getElementById('hoja'), b=document.getElementById('btn-toggle-bw');
+  if(vistaBN){ h.style.filter='grayscale(1) contrast(1.05)'; b.classList.add('bw-on'); b.textContent='🎨 Ver en color'; }
+  else { h.style.filter=''; b.classList.remove('bw-on'); b.textContent='⬜ Ver en B&N'; }
+}
+function imprimirColor(){ document.body.className='print-color'; document.getElementById('hoja').style.filter=''; window.print(); }
+function imprimirBN(){ document.body.className='print-bw'; window.print(); setTimeout(()=>{ document.body.className='print-color'; if(vistaBN)document.getElementById('hoja').style.filter='grayscale(1) contrast(1.05)'; },600); }
+
+// ── MODAL ──
+function abrirModal(){
+  modalMed=null; modalPres=null; modalFrec=null;
+  ['modal-pres-sec','modal-frec-sec','modal-dosis-box','modal-ind-sec'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('modal-indicaciones').value='';
+  modalCat='todos';
+  document.querySelectorAll('#modal-cat-tabs .cat-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  renderModalGrid();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function cerrarModal(){ document.getElementById('modal-overlay').classList.remove('open'); }
+document.getElementById('modal-overlay').addEventListener('click',e=>{ if(e.target===e.currentTarget)cerrarModal(); });
+
+function filtrarCat(cat,btn){ modalCat=cat; document.querySelectorAll('#modal-cat-tabs .cat-tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active'); renderModalGrid(); }
+function renderModalGrid(){
+  const g=document.getElementById('modal-med-grid'); g.innerHTML='';
+  (modalCat==='todos'?MEDICAMENTOS:MEDICAMENTOS.filter(m=>m.categoria===modalCat)).forEach(med=>{
+    const d=document.createElement('div'); d.className='med-card'+(modalMed&&modalMed.id===med.id?' selected':'');
+    d.innerHTML=`<div class="mc-nombre">${med.nombre}</div><div class="mc-tipo">${med.tipo}</div>`;
+    d.onclick=()=>modalSelMed(med); g.appendChild(d);
+  });
+}
+
+function modalSelMed(med){
+  modalMed=med; modalPres=med.presentaciones[0]; modalFrec=med.frecuencias[0]; renderModalGrid();
+  const ps=document.getElementById('modal-pres-select'); ps.innerHTML='';
+  med.presentaciones.forEach((p,i)=>{ const o=document.createElement('option');o.value=i;o.textContent=p.label;ps.appendChild(o); });
+  document.getElementById('modal-pres-sec').classList.remove('hidden');
+  const fg=document.getElementById('modal-frec-grid'); fg.innerHTML='';
+  med.frecuencias.forEach((f,i)=>{
+    const b=document.createElement('button'); b.className='pos-btn'+(i===0?' selected':'');
+    b.innerHTML=`${f.label}<small>c/${f.horas}h</small>`;
+    b.onclick=()=>{ modalFrec=f; fg.querySelectorAll('.pos-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); modalCalcDosis(); };
+    fg.appendChild(b);
+  });
+  document.getElementById('modal-frec-sec').classList.remove('hidden');
+  document.getElementById('modal-ind-sec').classList.remove('hidden');
+  modalCalcDosis();
+}
+document.getElementById('modal-pres-select').addEventListener('change',function(){ if(modalMed){ modalPres=modalMed.presentaciones[parseInt(this.value)]; modalCalcDosis(); } });
+
+function modalCalcDosis(){
+  if(!modalMed||!modalFrec) return;
+  const peso=parseFloat(document.getElementById('pac-peso').value);
+  if(isNaN(peso)||peso<=0){ document.getElementById('modal-dosis-box').classList.add('hidden'); return; }
+  const med=modalMed, pres=modalPres||med.presentaciones[0], frec=modalFrec;
+  let val='',det='',al='',showAl=false;
+  if(med.esDosisEspecial&&med.dosisEspecialFn){ const r=med.dosisEspecialFn(peso); val=r.ml; det=r.detalle; }
+  else if(med.esAnalgesico){
+    const dn=(med.dosis_mg_kg.min*peso).toFixed(1),dx=(med.dosis_mg_kg.max*peso).toFixed(1);
+    if(pres.esComprimido){ const c1=Math.ceil(parseFloat(dn)/pres.mgComp),c2=Math.ceil(parseFloat(dx)/pres.mgComp); val=c1===c2?`${c1} comp.`:`${c1}–${c2} comp.`; det=`${dn}–${dx} mg/toma`; }
+    else if(pres.esGotas){ const g1=Math.round(parseFloat(dn)/pres.mgPorMl*pres.gotasPorMl),g2=Math.round(parseFloat(dx)/pres.mgPorMl*pres.gotasPorMl); val=g1===g2?`${g1} gotas`:`${g1}–${g2} gotas`; det=`${dn}–${dx} mg/toma`; }
+    else { const m1=(parseFloat(dn)/pres.mgPorMl).toFixed(1),m2=(parseFloat(dx)/pres.mgPorMl).toFixed(1); val=m1===m2?`${m1} ml`:`${m1}–${m2} ml`; det=`${dn}–${dx} mg/toma · ${pres.label}`; }
+    if(med.id==='ibuprofeno'){ const mx=med.dosis_max_dia_mg*peso/(24/frec.horas); if(parseFloat(dx)>mx){al=`⚠ No exceder ${(med.dosis_max_dia_mg*peso).toFixed(0)} mg/día`;showAl=true;} }
+    else if(med.dosis_max_dia_mg&&parseFloat(dx)>med.dosis_max_dia_mg){al=`⚠ Máx diario: ${med.dosis_max_dia_mg} mg`;showAl=true;}
+  } else {
+    const mgDia=Math.min(med.dosis_mg_kg_dia*peso,med.dosis_max_dosis_mg*frec.dosisAlDia);
+    const mgToma=Math.min(mgDia/frec.dosisAlDia,med.dosis_max_dosis_mg);
+    if(pres.esComprimido){const n=Math.round(mgToma/pres.mgComp*2)/2;val=`${n} cáps.`;det=`${mgToma.toFixed(0)} mg/toma`;}
+    else{val=`${(mgToma/pres.mgPorMl).toFixed(1)} ml`;det=`${mgToma.toFixed(0)} mg/toma · ${mgDia.toFixed(0)} mg/día`;}
+    if((med.dosis_mg_kg_dia*peso/frec.dosisAlDia)>med.dosis_max_dosis_mg){al=`⚠ Tope adulto: ${med.dosis_max_dosis_mg} mg/dosis`;showAl=true;}
+  }
+  document.getElementById('modal-dosis-valor').textContent=val;
+  document.getElementById('modal-dosis-detalle').textContent=det;
+  const ab=document.getElementById('modal-dosis-alerta'); ab.textContent=al; ab.style.display=showAl?'block':'none';
+  document.getElementById('modal-dosis-box').classList.remove('hidden');
+  modalMed._tmp={dosis:val,detalle:det,alerta:showAl?al:''};
+}
+
+function agregarMed(){
+  if(!modalMed){alert('Selecciona un medicamento.');return;}
+  const peso=parseFloat(document.getElementById('pac-peso').value);
+  if(isNaN(peso)||peso<=0){alert('Ingresa el peso del paciente primero.');return;}
+  if(!modalMed._tmp){alert('Espera el cálculo de dosis.');return;}
+  medicamentosReceta.push({ med:modalMed, pres:modalPres||modalMed.presentaciones[0], frec:modalFrec, dosis:modalMed._tmp.dosis, detalle:modalMed._tmp.detalle, alerta:modalMed._tmp.alerta, indicaciones:document.getElementById('modal-indicaciones').value.trim() });
+  cerrarModal(); renderMedsLista();
+}
+
+// ── LISTA SIDEBAR ──
+function renderMedsLista(){
+  const lista=document.getElementById('meds-lista'),empty=document.getElementById('meds-empty'); lista.innerHTML='';
+  if(!medicamentosReceta.length){ lista.appendChild(empty); empty.style.display='block'; return; }
+  medicamentosReceta.forEach((it,i)=>{
+    const d=document.createElement('div'); d.className='med-item';
+    d.innerHTML=`<div class="med-item-info"><div class="med-item-nombre">${i+1}. ${it.med.nombre}</div><div class="med-item-pres">${it.pres.label}</div><span class="med-item-dosis">${it.dosis} · ${it.frec.label}</span>${it.alerta?`<div class="med-item-alerta">${it.alerta}</div>`:''}${it.indicaciones?`<div class="med-item-ind">${it.indicaciones}</div>`:''}</div><button class="btn-eliminar" onclick="eliminarMed(${i})">✕</button>`;
+    lista.appendChild(d);
+  });
+}
+function eliminarMed(i){ medicamentosReceta.splice(i,1); renderMedsLista(); }
+
+// ── GENERAR RECETA ──
+function generarReceta(){
+  if(!medicamentosReceta.length){alert('Agrega al menos un medicamento.');return;}
+  const peso=document.getElementById('pac-peso').value;
+  if(!peso){alert('Ingresa el peso del paciente.');return;}
+
+  const mN  = document.getElementById('med-nombre').value    || 'Profesional';
+  const mR  = document.getElementById('med-rut').value       || '—';
+  const mPr = document.getElementById('med-profesion').value;
+  const mD  = document.getElementById('med-domicilio').value || '—';
+  const mRS = document.getElementById('med-regsis').value;
+  const mTel= document.getElementById('med-telefono').value;
+  const pN  = document.getElementById('pac-nombre').value    || 'Paciente';
+  const pR  = document.getElementById('pac-rut').value       || '—';
+  const pDom= document.getElementById('pac-domicilio').value || '—';
+  const pE  = document.getElementById('pac-edad').value;
+
+  // cabecera
+  document.getElementById('rp-domicilio-med').textContent = mD;
+  document.getElementById('rp-medico-box').innerHTML = `${mN}<br>${mPr}${mTel?'<br>'+mTel:''}`;
+
+  // prescriptor (art. 38 a)
+  document.getElementById('rp-prescriptor').innerHTML = `
+    <div class="rp-dato rp-full"><strong>Nombre del Prescriptor</strong><span>${mN}</span></div>
+    <div class="rp-dato"><strong>RUT</strong><span>${mR}</span></div>
+    <div class="rp-dato"><strong>Profesión</strong><span>${mPr}</span></div>
+    <div class="rp-dato"><strong>Domicilio Profesional</strong><span>${mD}</span></div>
+    ${mRS?`<div class="rp-dato"><strong>REG-SIS Nº</strong><span>${mRS}</span></div>`:''}
+    ${mTel?`<div class="rp-dato"><strong>Teléfono</strong><span>${mTel}</span></div>`:''}
+  `;
+
+  // paciente (art. 38 b)
+  document.getElementById('rp-paciente').innerHTML = `
+    <div class="rp-dato"><strong>Nombre del Paciente</strong><span>${pN}</span></div>
+    <div class="rp-dato"><strong>RUT</strong><span>${pR}</span></div>
+    <div class="rp-dato"><strong>Edad / Peso</strong><span>${pE||'—'} / ${peso} kg</span></div>
+    <div class="rp-dato" style="grid-column:1/-1"><strong>Domicilio del Paciente</strong><span>${pDom}</span></div>
+  `;
+
+  // prescripción (art. 38 c)
+  const ml=document.getElementById('rp-meds-lista'); ml.innerHTML='';
+  medicamentosReceta.forEach((it,i)=>{
+    const d=document.createElement('div'); d.className='rp-med-item';
+    d.innerHTML=`<div class="rp-med-num">Medicamento ${i+1}</div>
+      <div class="rp-med-nombre">${it.med.nombre}</div>
+      <div class="rp-med-pres">${it.pres.label}</div>
+      ${it.indicaciones?`<div class="rp-med-ind">${it.indicaciones}</div>`:''}`;
+    ml.appendChild(d);
+  });
+
+  // pie (art. 38 e, f)
+  document.getElementById('rp-firma').textContent=`${mN} · ${mPr} · RUT ${mR}`;
+  document.getElementById('rp-fecha').textContent=`Santiago, ${new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'})}`;
+
+  document.getElementById('hoja-empty').classList.add('hidden');
+  document.getElementById('hoja-contenido').classList.remove('hidden');
+}
+
+function copiarReceta(){
+  const mN=document.getElementById('med-nombre').value||'';
+  const mPr=document.getElementById('med-profesion').value;
+  const mR=document.getElementById('med-rut').value||'';
+  const mD=document.getElementById('med-domicilio').value||'';
+  const mRS=document.getElementById('med-regsis').value||'';
+  const pN=document.getElementById('pac-nombre').value||'';
+  const pR=document.getElementById('pac-rut').value||'';
+  const pDom=document.getElementById('pac-domicilio').value||'';
+  const pE=document.getElementById('pac-edad').value||'';
+  const peso=document.getElementById('pac-peso').value||'';
+  const fecha=new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'});
+  let t=`── RECETA MÉDICA · ODONTOPEDIATRÍA ──\nDS N° 466/1984 · Art. 38° MINSAL\n\n`;
+  t+=`PRESCRIPTOR\nNombre: ${mN}\nProfesión: ${mPr}\nRUT: ${mR}\nDomicilio: ${mD}\n${mRS?'REG-SIS Nº: '+mRS+'\n':''}\n`;
+  t+=`PACIENTE\nNombre: ${pN}\nRUT: ${pR}\nDomicilio: ${pDom}\nEdad: ${pE}  |  Peso: ${peso} kg\n\nRp/\n`;
+  medicamentosReceta.forEach((it,i)=>{ t+=`\n${i+1}. ${it.med.nombre}\n   ${it.pres.label}\n`; if(it.indicaciones)t+=`   ${it.indicaciones}\n`; });
+  t+=`\nFecha: Santiago, ${fecha}`;
+  navigator.clipboard.writeText(t).then(()=>alert('Receta copiada al portapapeles ✓'));
+}
+
+function limpiarTodo(){
+  if(medicamentosReceta.length&&!confirm('¿Limpiar todos los datos?'))return;
+  medicamentosReceta=[];
+  document.querySelectorAll('#med-nombre,#med-rut,#med-domicilio,#med-regsis,#med-telefono,#pac-nombre,#pac-rut,#pac-edad,#pac-domicilio,#pac-peso').forEach(e=>e.value='');
+  document.getElementById('hoja-empty').classList.remove('hidden');
+  document.getElementById('hoja-contenido').classList.add('hidden');
+  renderMedsLista();
+}
+</script>
+</body>
+</html>

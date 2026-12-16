@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consentimiento Informado – Fluoruro de Diamino de Plata</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:  #1a3f6b;
+    --navy2: #0d2a4a;
+    --blue:  #2c6fad;
+    --sky:   #d4e8ff;
+    --gold:  #c8973a;
+    --cream: #fdf9f3;
+    --warm:  #fff8e8;
+    --line:  #b0c4de;
+    --text:  #1e2d3d;
+    --muted: #5a6a7a;
+    --field: #f7fbff;
+    --r:     5px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: #dde2e8;
+    color: var(--text);
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--navy2);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .topbar-title {
+    font-family: 'Libre Baskerville', serif;
+    color: #fff;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  .topbar-title span { color: var(--gold); }
+  .topbar-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .btn {
+    border: none;
+    padding: 8px 18px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-radius: var(--r);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn:active { transform: scale(0.97); }
+  .btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+  .btn-color { background: var(--gold); color: #fff; }
+  .btn-bw    { background: #555; color: #fff; }
+
+  /* mode indicator */
+  .mode-badge {
+    font-size: 11px;
+    color: #aac8e8;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── PAGE ── */
+  .page-wrap {
+    width: 215.9mm; /* letter */
+    margin: 24px auto;
+    background: #fff;
+    box-shadow: 0 4px 28px rgba(0,0,0,0.14);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* ── HEADER ── */
+  .doc-header {
+    background: var(--navy);
+    padding: 16px 28px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .doc-header-left h1 {
+    font-family: 'Libre Baskerville', serif;
+    color: #fff;
+    font-size: 19px;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+  .doc-header-left h2 {
+    color: var(--sky);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .header-bar { width: 36px; height: 2px; background: var(--gold); margin: 6px 0; border-radius: 2px; }
+  .doc-header-right {
+    text-align: right;
+    flex-shrink: 0;
+    min-width: 140px;
+  }
+  .doc-header-right .field label { color: #aac8e8; font-size: 10px; }
+  .doc-header-right .field input {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-size: 13px;
+    width: 100%;
+    font-family: inherit;
+    outline: none;
+  }
+  .doc-header-right .field input:focus { border-color: var(--gold); }
+  .doc-header-right .field input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+  /* ── CONTENT ── */
+  .content { padding: 14px 24px 20px; }
+
+  .required-note { font-size: 10px; color: var(--muted); margin-bottom: 10px; }
+  .required-note span { color: #c0392b; }
+
+  /* ── TWO-COL LAYOUT ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+  /* ── CARDS ── */
+  .card { border: 1.5px solid var(--line); border-radius: var(--r); margin-bottom: 10px; overflow: hidden; }
+  .card-head {
+    background: var(--navy);
+    color: #fff;
+    padding: 7px 14px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-head.gold { background: linear-gradient(90deg, #8b6019 0%, #c8973a 100%); }
+  .card-body { padding: 12px 14px 10px; background: var(--field); }
+  .card-body.warm { background: var(--warm); }
+
+  /* ── FIELDS ── */
+  .field-row { display: grid; gap: 10px; margin-bottom: 8px; }
+  .field-row.c2 { grid-template-columns: 1fr 1fr; }
+  .field-row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-row.c12 { grid-template-columns: 1fr 2fr; }
+
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+  .field input, .field select, .field textarea {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(44,111,173,0.12);
+  }
+  .field textarea { resize: vertical; min-height: 44px; }
+
+  /* ── INFO SECTIONS ── */
+  .info-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 18px;
+    margin-bottom: 10px;
+  }
+  .info-section { margin-bottom: 10px; }
+  .info-section h3 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 12px;
+    color: var(--navy);
+    border-left: 3px solid var(--gold);
+    padding-left: 7px;
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .info-section p, .info-section ul li {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.65;
+    text-align: justify;
+  }
+  .info-section ul { list-style: none; padding: 0; }
+  .info-section ul li { padding: 2px 0 2px 15px; position: relative; }
+  .info-section ul li::before {
+    content: '▸';
+    position: absolute; left: 0;
+    color: var(--gold);
+    font-size: 10px;
+    top: 4px;
+  }
+  .info-section ul li strong { color: var(--navy); }
+  .info-full { grid-column: 1 / -1; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); margin: 10px 0; }
+
+  /* ── CONSENT BOX ── */
+  .consent-box {
+    background: var(--cream);
+    border: 1.5px solid var(--line);
+    border-radius: var(--r);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .consent-box h3 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 13px;
+    color: var(--navy);
+    margin-bottom: 9px;
+    border-bottom: 2px solid var(--sky);
+    padding-bottom: 6px;
+  }
+  .consent-intro {
+    background: #fff;
+    border-left: 4px solid var(--navy);
+    border-radius: 0 3px 3px 0;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text);
+    text-align: justify;
+  }
+  .consent-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    padding-left: 2px;
+  }
+  .consent-items { display: flex; flex-direction: column; }
+  .c-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid #dce8f4;
+    border-bottom: none;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    text-align: justify;
+  }
+  .c-item:first-child { border-radius: 4px 4px 0 0; background: #fff; }
+  .c-item:nth-child(2) { background: #f7fbff; }
+  .c-item:last-child  { border-bottom: 1px solid #dce8f4; border-radius: 0 0 4px 4px; background: #fff; }
+  .c-num {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+    margin-top: 1px;
+  }
+  .c-num.nb { background: var(--navy); }
+  .c-num.go { background: var(--gold); }
+
+  /* ── SIGNATURES ── */
+  .sig-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin: 18px 0 12px;
+  }
+  .sig-block { text-align: center; }
+  .sig-space { height: 52px; }
+  .sig-line { border-top: 2px solid var(--navy); padding-top: 6px; }
+  .sig-line p { font-size: 11px; font-weight: 700; color: var(--navy); letter-spacing: 0.05em; text-transform: uppercase; }
+  .sig-line span { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; }
+
+  /* ── LEGAL NOTE ── */
+  .legal-note {
+    background: #f2f5f8;
+    border: 1px solid #d0dae4;
+    border-radius: var(--r);
+    padding: 9px 14px;
+    margin-top: 10px;
+  }
+  .legal-note p { font-size: 10.5px; line-height: 1.6; color: var(--muted); text-align: justify; }
+  .legal-note strong { color: var(--navy); }
+
+  /* ── VALIDATION ── */
+  input.invalid, select.invalid { border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,0.10) !important; }
+
+  /* ════════════════════════════════════════
+     PRINT — COLOR MODE (default)
+  ════════════════════════════════════════ */
+  @media print {
+    body { background: #fff; }
+    .topbar { display: none; }
+    .page-wrap { width: 100%; margin: 0; box-shadow: none; border-radius: 0; }
+    .content { padding: 10px 20px 16px; }
+
+    /* fields become underlines */
+    .field input, .field select, .field textarea {
+      border: none;
+      border-bottom: 1px solid #999;
+      border-radius: 0;
+      background: transparent;
+      padding: 2px 0;
+      font-size: 12px;
+    }
+    .field select { -webkit-appearance: none; }
+    .field textarea { min-height: 32px; }
+
+    .card-body, .card-body.warm { background: #fff !important; }
+    .consent-box { background: #fff !important; }
+    .consent-intro { background: #fff !important; }
+    .c-item { background: #fff !important; }
+
+    .info-section, .consent-box, .sig-grid { page-break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+
+    @page { size: letter; margin: 12mm 14mm; }
+  }
+
+  /* ════════════════════════════════════════
+     PRINT — B&W MODE
+  ════════════════════════════════════════ */
+  body.bw-mode {
+    --navy:  #000;
+    --navy2: #111;
+    --blue:  #333;
+    --sky:   #ddd;
+    --gold:  #555;
+    --cream: #f8f8f8;
+    --warm:  #f5f5f5;
+    --line:  #999;
+    --text:  #000;
+    --muted: #444;
+    --field: #f5f5f5;
+  }
+  body.bw-mode .doc-header { background: #111 !important; }
+  body.bw-mode .card-head  { background: #222 !important; }
+  body.bw-mode .card-head.gold { background: #333 !important; }
+  body.bw-mode .c-num.nb, body.bw-mode .c-num.go { background: #333 !important; }
+  body.bw-mode .doc-header-left h1 { color: #fff; }
+  body.bw-mode .doc-header-left h2 { color: #ccc; }
+  body.bw-mode .doc-header-right .field input { background: rgba(255,255,255,0.15); color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-title">
+    Odontología Preventiva &nbsp;/&nbsp; <span>Consentimiento Informado · FDP/SDF</span>
+  </div>
+  <div class="topbar-btns">
+    <span class="mode-badge" id="modeBadge">Modo: Color</span>
+    <button class="btn btn-bw" onclick="toggleBW()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2a10 10 0 0 1 0 20V2z"/></svg>
+      Blanco y Negro
+    </button>
+    <button class="btn btn-color" onclick="handlePrint()">
+      <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+      Imprimir / PDF
+    </button>
+  </div>
+</div>
+
+<!-- DOCUMENT -->
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-header-left">
+      <h1>Consentimiento Informado</h1>
+      <div class="header-bar"></div>
+      <h2>Aplicación de Fluoruro de Diamino de Plata &nbsp;·&nbsp; FDP / SDF</h2>
+    </div>
+    <div class="doc-header-right">
+      <div class="field">
+        <label>Nombre del Consultorio / Clínica *</label>
+        <input type="text" id="consultorio" placeholder="Nombre del establecimiento" required>
+      </div>
+      <div class="field" style="margin-top:6px;">
+        <label>Fecha *</label>
+        <input type="date" id="fecha" required>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <p class="required-note">Campos con <span>*</span> son obligatorios antes de imprimir.</p>
+
+    <!-- PACIENTE + REPRESENTANTE side by side -->
+    <div class="two-col">
+
+      <!-- PACIENTE -->
+      <div class="card">
+        <div class="card-head">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+          Datos del Paciente
+        </div>
+        <div class="card-body">
+          <div class="field-row">
+            <div class="field">
+              <label>Nombre completo *</label>
+              <input type="text" id="paciente_nombre" placeholder="Apellidos y nombres" required>
+            </div>
+          </div>
+          <div class="field-row c2">
+            <div class="field">
+              <label>Fecha de nacimiento *</label>
+              <input type="date" id="paciente_nac" required>
+            </div>
+            <div class="field">
+              <label>Edad (auto)</label>
+              <input type="text" id="paciente_edad" readonly style="background:#f0f4f8; cursor:default;">
+            </div>
+          </div>
+          <div class="field-row c2">
+            <div class="field">
+              <label>Sexo</label>
+              <select id="paciente_sexo">
+                <option value="">— Seleccionar —</option>
+                <option>Masculino</option>
+                <option>Femenino</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Diente(s) a tratar</label>
+              <input type="text" id="dientes" placeholder="Ej: 5.1, 6.2 (FDI)">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Diagnóstico / Indicación</label>
+              <input type="text" id="diagnostico" placeholder="Ej: Caries activa">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPRESENTANTE -->
+      <div class="card">
+        <div class="card-head gold">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          Padre / Madre / Representante Legal
+        </div>
+        <div class="card-body warm">
+          <div class="field-row">
+            <div class="field">
+              <label>Nombre completo *</label>
+              <input type="text" id="rep_nombre" placeholder="Apellidos y nombres completos" required>
+            </div>
+          </div>
+          <div class="field-row c2">
+            <div class="field">
+              <label>Tipo de documento *</label>
+              <select id="rep_tipo_doc" required>
+                <option value="">— Tipo —</option>
+                <option>Cédula de Identidad</option>
+                <option>Pasaporte</option>
+                <option>DNI</option>
+                <option>RUT</option>
+                <option>CURP</option>
+                <option>Carnet de extranjería</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Nº de identificación *</label>
+              <input type="text" id="rep_doc" placeholder="Número" required>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Parentesco *</label>
+              <select id="rep_parentesco" required>
+                <option value="">— Seleccionar —</option>
+                <option>Padre</option>
+                <option>Madre</option>
+                <option>Tutor/a legal</option>
+                <option>Abuelo/a</option>
+                <option>Hermano/a mayor</option>
+                <option>Otro representante legal</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /two-col -->
+
+    <div class="divider"></div>
+
+    <!-- INFORMACIÓN CLÍNICA en dos columnas -->
+    <div class="info-wrap">
+
+      <div class="info-section">
+        <h3>1. ¿Qué es el FDP / SDF?</h3>
+        <p>El Fluoruro de Diamino de Plata (FDP/SDF) es un compuesto líquido que combina plata, flúor y amonio. Se utiliza en odontología pediátrica para detener el avance de la caries y prevenir nuevas lesiones, sin procedimientos invasivos.</p>
+      </div>
+
+      <div class="info-section">
+        <h3>2. Objetivo del tratamiento</h3>
+        <ul>
+          <li>Detener la progresión de lesiones de caries activas.</li>
+          <li>Prevenir nuevas caries en dientes en riesgo.</li>
+          <li>Evitar o posponer procedimientos bajo anestesia.</li>
+          <li>Favorecer la adaptación del niño a la atención dental al ser un procedimiento no invasivo, fácil y rápido.</li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <h3>3. Procedimiento</h3>
+        <p>El odontólogo aislará los dientes a tratar, protegerá los tejidos blandos y aplicará una pequeña cantidad de FDP con un microbrush sobre la superficie afectada. El procedimiento dura aproximadamente 1 a 3 minutos por diente.</p>
+      </div>
+
+      <div class="info-section">
+        <h3>4. Beneficios</h3>
+        <ul>
+          <li>Rápido, indoloro y sin anestesia en la mayoría de los casos.</li>
+          <li>Alta eficacia clínica comprobada en dentición primaria.</li>
+          <li>Accesible y mínimamente invasivo.</li>
+          <li>Reduce la necesidad de sedación en pacientes pediátricos.</li>
+        </ul>
+      </div>
+
+      <div class="info-section info-full">
+        <h3>5. Efectos adversos y consideraciones importantes</h3>
+        <ul>
+          <li><strong>TINCIÓN NEGRA PERMANENTE:</strong> El principal efecto adverso es la decoloración marrón oscura o negra de la caries tratada y, ocasionalmente, del tejido sano adyacente. Esta tinción es permanente, no desaparece con el cepillado y es un resultado esperado del tratamiento en dientes temporales.</li>
+          <li>Puede producir una leve tinción transitoria de encías o tejidos blandos, que generalmente desaparece en pocos días.</li>
+          <li>Riesgo de tinción permanente en superficies (ropa, muebles): manipular con precaución.</li>
+          <li>En caso de <strong>alergia conocida a la plata</strong> u otros metales pesados, el tratamiento está contraindicado. Notifique a su odontólogo antes de la aplicación.</li>
+        </ul>
+      </div>
+
+      <div class="info-section info-full">
+        <h3>6. Alternativas al tratamiento</h3>
+        <p>Restauraciones convencionales (resina, ionómero de vidrio), tratamientos pulpares, extracción dental, o no realizar ningún tratamiento (con riesgo de progresión de caries, infección y dolor).</p>
+      </div>
+
+    </div><!-- /info-wrap -->
+
+    <div class="divider"></div>
+
+    <!-- DECLARACIÓN -->
+    <div class="consent-box">
+      <h3>7. Declaración de Consentimiento</h3>
+      <div class="consent-intro">
+        Declaro que he sido informada de manera clara, comprensible y suficiente por el profesional tratante acerca del procedimiento consistente en la <strong>aplicación de Fluoruro Diamino de Plata (FDP)</strong>.
+      </div>
+      <div class="consent-label">Declaro que:</div>
+      <div class="consent-items">
+        <div class="c-item">
+          <div class="c-num nb">1</div>
+          <p>He tenido la oportunidad de realizar preguntas y todas han sido respondidas satisfactoriamente.</p>
+        </div>
+        <div class="c-item">
+          <div class="c-num nb">2</div>
+          <p>Comprendo los beneficios, riesgos y consecuencias del tratamiento.</p>
+        </div>
+        <div class="c-item">
+          <div class="c-num go">3</div>
+          <p><strong>Autorizo voluntariamente</strong> la aplicación de Fluoruro Diamino de Plata (FDP) en la paciente antes mencionada.</p>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="field">
+          <label>Observaciones / Aclaraciones adicionales (opcional)</label>
+          <textarea id="observaciones" placeholder="Alergias conocidas, preguntas o comentarios..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIRMAS -->
+    <div class="sig-grid">
+      <div class="sig-block">
+        <div class="sig-space"></div>
+        <div class="sig-line">
+          <p>Firma del Padre / Madre / Representante Legal</p>
+          <span>Nombre y Nº de documento</span>
+        </div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-space"></div>
+        <div class="sig-line">
+          <p>Firma del Odontólogo Tratante</p>
+          <span>Nombre y Nº de colegiatura</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTA LEGAL -->
+    <div class="legal-note">
+      <p><strong>NOTA LEGAL:</strong> Este documento ha sido elaborado conforme a los principios de la bioética médica (autonomía, beneficencia, no maleficencia y justicia) y la legislación vigente sobre consentimiento informado en la práctica odontológica. El original debe conservarse en el expediente clínico y se entregará una copia al representante legal. La firma de este documento no exime al profesional de brindar atención de calidad conforme a la <em>lex artis</em>.</p>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /page-wrap -->
+
+<script>
+  // Auto-fecha
+  document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+
+  // Auto-edad
+  document.getElementById('paciente_nac').addEventListener('change', function() {
+    const dob = new Date(this.value);
+    const now = new Date();
+    let y = now.getFullYear() - dob.getFullYear();
+    let m = now.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) { y--; m += 12; }
+    if (now.getDate() < dob.getDate()) m--;
+    document.getElementById('paciente_edad').value =
+      y > 0 ? (m > 0 ? `${y} años, ${m} meses` : `${y} años`) : `${m} meses`;
+  });
+
+  // Toggle B&W
+  let isBW = false;
+  function toggleBW() {
+    isBW = !isBW;
+    document.body.classList.toggle('bw-mode', isBW);
+    document.getElementById('modeBadge').textContent = isBW ? 'Modo: Blanco y Negro' : 'Modo: Color';
+    const btn = document.querySelector('.btn-bw');
+    btn.textContent = isBW ? '⬤ Activado' : '';
+    btn.innerHTML = isBW
+      ? '<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2a10 10 0 0 1 0 20V2z"/></svg> Activado (B&N)'
+      : '<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2a10 10 0 0 1 0 20V2z"/></svg> Blanco y Negro';
+  }
+
+  // Print validation
+  function handlePrint() {
+    const required = ['consultorio','fecha','paciente_nombre','paciente_nac','rep_nombre','rep_tipo_doc','rep_doc','rep_parentesco'];
+    let ok = true;
+    required.forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('invalid');
+      if (!el.value.trim()) { el.classList.add('invalid'); ok = false; }
+    });
+    if (!ok) {
+      alert('Por favor completá todos los campos obligatorios (*) antes de imprimir.');
+      document.querySelector('.invalid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    window.print();
+  }
+</script>
+</body>
+</html>

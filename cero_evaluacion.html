@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CERO — Evaluación de Riesgo</title>
+<style>
+@page{size:letter;margin:9mm}
+:root{--bg:#f5f3ef;--surface:#fff;--border:#e2ded8;--text:#1a1816;--muted:#6b6560;--accent:#2563a8;--al:#dbeafe;--low:#166534;--lbg:#dcfce7;--high:#991b1b;--hbg:#fee2e2;--r:6px;--rl:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;padding:1rem}
+.wrap{max-width:760px;margin:0 auto}
+.page-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:.8rem 1rem;margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.page-header h1{font-size:16px;font-weight:700;color:var(--accent);font-family:Georgia,serif}
+.page-header p{font-size:11px;color:var(--muted);margin-top:2px}
+.risk-badge{font-size:11px;padding:3px 12px;border-radius:20px;font-weight:700;flex-shrink:0;white-space:nowrap}
+.risk-badge.low{background:var(--lbg);color:var(--low)}
+.risk-badge.high{background:var(--hbg);color:var(--high)}
+.risk-badge.none{background:#fef3c7;color:#92400e}
+.actions{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap}
+.btn{padding:6px 13px;border-radius:var(--r);font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#1d4ed8}
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:.8rem 1rem;margin-bottom:.6rem}
+.sec-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.6rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.f{display:flex;flex-direction:column;gap:2px}
+.f label{font-size:10px;color:var(--muted)}
+.f input,.f select,.f textarea{border:1px solid var(--border);border-radius:var(--r);padding:5px 8px;font-size:12px;background:var(--bg);color:var(--text);width:100%;font-family:inherit}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--al)}
+.f textarea{resize:vertical;min-height:44px}
+.divider{height:1px;background:var(--border);margin:8px 0}
+.rrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border)}
+.rrow:last-of-type{border-bottom:none}
+.rq{font-size:12px;line-height:1.4}
+.hint{font-size:10px;color:var(--muted);display:block;margin-top:1px}
+.rg{display:flex;gap:4px;flex-shrink:0}
+.rpill{padding:3px 9px;border-radius:20px;border:1px solid var(--border);font-size:11px;cursor:pointer;background:var(--bg);color:var(--muted);transition:all .15s;white-space:nowrap}
+.rpill.sl{background:var(--lbg);border-color:var(--low);color:var(--low);font-weight:700}
+.rpill.sh{background:var(--hbg);border-color:var(--high);color:var(--high);font-weight:700}
+.rresult{display:flex;gap:8px;margin-top:6px}
+.rrbtn{flex:1;padding:8px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;text-align:center}
+.rrbtn.sl{background:var(--lbg);border-color:var(--low);color:var(--low)}
+.rrbtn.sh{background:var(--hbg);border-color:var(--high);color:var(--high)}
+.der-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px}
+.der-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);font-size:12px;cursor:pointer;transition:all .15s}
+.der-item:hover{border-color:var(--accent)}
+.der-item input[type=checkbox]{accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.der-item label{cursor:pointer;flex:1;line-height:1.3}
+.der-otros{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);font-size:12px}
+.der-otros input[type=checkbox]{accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.der-otros input[type=text]{flex:1;border:none;background:transparent;font-size:12px;color:var(--text);outline:none}
+.res-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.res-head .sec-title{margin:0}
+.res-btns{display:flex;gap:6px}
+.res-btns .btn{padding:4px 10px;font-size:11px}
+#resumen{width:100%;border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;font-size:13px;line-height:1.55;background:var(--bg);color:var(--text);font-family:inherit;resize:vertical;min-height:90px}
+#resumen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--al)}
+.res-note{font-size:10px;color:var(--muted);margin-top:4px}
+.toast{position:fixed;bottom:1rem;right:1rem;background:var(--text);color:#fff;padding:8px 16px;border-radius:var(--r);font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+
+@media print{
+  .actions,.res-btns,.res-note{display:none!important}
+  body{padding:0;background:#fff;font-size:11.5px;line-height:1.35}
+  .wrap{max-width:100%}
+  .sec{break-inside:avoid;margin-bottom:.3rem;padding:.4rem .6rem}
+  .page-header{margin-bottom:.3rem;padding:.4rem .6rem}
+  .sec-title{margin-bottom:.3rem}
+  .rrow{padding:3px 0}
+  .hint{display:none}
+  .f input,.f select{border:none;border-bottom:1px solid #bbb;border-radius:0;background:#fff;padding:2px 0}
+  .f textarea,#resumen{border:none;background:#fff;padding:0;resize:none}
+  #resumen{font-size:12px}
+  .rpill:not(.sl):not(.sh){display:none}
+  .rrbtn:not(.sl):not(.sh){display:none}
+  .der-item:not(.chk){display:none}
+  .der-otros:not(.chk){display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+body.bw .rpill.sl,body.bw .rrbtn.sl,body.bw .risk-badge.low{background:#e0e0e0!important;color:#000!important;border-color:#666!important}
+body.bw .rpill.sh,body.bw .rrbtn.sh,body.bw .risk-badge.high{background:#aaa!important;color:#000!important;border-color:#333!important}
+body.bw .der-item,body.bw .sec,body.bw .page-header{background:#fff!important;border-color:#999!important}
+body.bw .page-header h1{color:#000!important}
+@media(max-width:600px){.g2,.g3,.der-grid{grid-template-columns:1fr}.rrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="page-header">
+  <div>
+    <h1>Evaluación de Riesgo Odontológico — Programa CERO</h1>
+    <p>Dra. María José Cisternas · Cirujano Dentista — Odontopediatra</p>
+  </div>
+  <div id="badge" class="risk-badge none">Sin evaluar</div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" onclick="guardar()">💾 Guardar</button>
+  <button class="btn" onclick="limpiar()">🗑 Limpiar</button>
+  <button class="btn" onclick="imprimirColor()">🖨 Imprimir en color</button>
+  <button class="btn" onclick="imprimirBN()">⬛ Imprimir B/N</button>
+</div>
+
+<!-- DATOS DEL PACIENTE -->
+<div class="sec">
+  <div class="sec-title">📋 Datos del paciente</div>
+  <div class="g2" style="margin-bottom:8px">
+    <div class="f"><label>Sexo</label>
+      <select id="sexo"><option value="">—</option><option value="Femenino">Femenino</option><option value="Masculino">Masculino</option></select>
+    </div>
+    <div class="f"><label>Edad</label><input id="edad" type="text" placeholder="ej. 5 años 6 meses"></div>
+  </div>
+  <div class="g3" style="margin-bottom:8px">
+    <div class="f"><label>Salud</label><input id="salud" type="text" placeholder="ej. Sin vulnerabilidad en salud, con riesgo social"></div>
+    <div class="f"><label>Medicamentos</label><input id="medicamentos" type="text" placeholder="Especificar"></div>
+    <div class="f"><label>Alergias</label><input id="alergias" type="text" placeholder="Especificar"></div>
+  </div>
+  <div class="g2" style="margin-bottom:8px">
+    <div class="f"><label>Etapa según Piaget</label>
+      <select id="piaget">
+        <option value="">—</option>
+        <option value="Sensoriomotor">Sensoriomotor (0–2 años)</option>
+        <option value="Preoperacional">Preoperacional (2–7 años)</option>
+        <option value="Operacional concreto">Operacional concreto (7–12 años)</option>
+        <option value="Operacional formal">Operacional formal (+12 años)</option>
+      </select>
+    </div>
+    <div class="f"><label>Cooperación según Wright</label>
+      <select id="wright">
+        <option value="">—</option>
+        <option value="No cooperador">No cooperador</option>
+        <option value="Potencialmente cooperador">Potencialmente cooperador</option>
+        <option value="Cooperador">Cooperador</option>
+      </select>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="f"><label>Dentición</label>
+      <select id="denticion">
+        <option value="">—</option>
+        <option value="temporal incompleta">Temporal incompleta</option>
+        <option value="temporal completa">Temporal completa</option>
+        <option value="mixta primera fase">Mixta primera fase</option>
+        <option value="mixta segunda fase">Mixta segunda fase</option>
+        <option value="permanente incompleta">Permanente incompleta</option>
+        <option value="permanente completa">Permanente completa</option>
+      </select>
+    </div>
+    <div class="f"><label>Estado gingival</label>
+      <select id="gingival">
+        <option value="">—</option>
+        <option value="Salud gingival">Salud gingival</option>
+        <option value="Inflamación gingival generalizada asociada a placa bacteriana">Inflamación gingival generalizada asociada a placa bacteriana</option>
+        <option value="Inflamación gingival generalizada no asociada a placa bacteriana">Inflamación gingival generalizada no asociada a placa bacteriana</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- MOTIVO DE CONSULTA -->
+<div class="sec">
+  <div class="sec-title">💬 Motivo de consulta</div>
+  <div class="f" style="margin-bottom:8px"><label>Motivo principal</label><input id="motivo_corto" type="text" placeholder="ej. Control CERO / dolor en molar / derivación desde pediatría"></div>
+  <div class="f"><label>Detalles adicionales</label><textarea id="motivo_largo" placeholder="Antecedentes, evolución, información entregada por el cuidador..."></textarea></div>
+</div>
+
+<!-- ANAMNESIS -->
+<div class="sec">
+  <div class="sec-title">🩺 I. Anamnesis</div>
+  <div class="rrow">
+    <div class="rq">¿Presenta condición que disminuye flujo salival?
+      <span class="hint">Pseudoefedrina, fluoxetina, risperidona, metilfenidato, antihistamínicos, antineoplásicos, isotretinoína, tramadol, diazepam, otros</span>
+    </div>
+    <div class="rg" id="rr_saliva">
+      <div class="rpill" onclick="sr('rr_saliva','bajo',this)">Bajo — No</div>
+      <div class="rpill" onclick="sr('rr_saliva','alto',this)">Alto — Sí</div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rq">¿Presenta situación de discapacidad?
+      <span class="hint">Física, del desarrollo, mental, sensorial, conductual, cognitiva o deterioro emocional</span>
+    </div>
+    <div class="rg" id="rr_disc">
+      <div class="rpill" onclick="sr('rr_disc','bajo',this)">Bajo — No</div>
+      <div class="rpill" onclick="sr('rr_disc','alto',this)">Alto — Sí</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONDICIÓN CLÍNICA -->
+<div class="sec">
+  <div class="sec-title">🦷 II. Condición clínica</div>
+  <div class="rrow">
+    <div class="rq">¿Presenta manchas blancas o lesiones de caries?
+      <span class="hint">1–6 años: manchas o caries cavitadas · 7+ años / adolescentes: manchas blancas o COPD &gt; 0</span>
+    </div>
+    <div class="rg" id="rr_caries">
+      <div class="rpill" onclick="sr('rr_caries','bajo',this)">Bajo — No</div>
+      <div class="rpill" onclick="sr('rr_caries','alto',this)">Alto — Sí</div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rq">¿Cuál es el estado de las encías?
+      <span class="hint">Alto: inflamación y/o placa visible en dientes anteriores</span>
+    </div>
+    <div class="rg" id="rr_encias">
+      <div class="rpill" onclick="sr('rr_encias','bajo',this)">Bajo — Sin placa</div>
+      <div class="rpill" onclick="sr('rr_encias','alto',this)">Alto — Inflamación</div>
+    </div>
+  </div>
+  <div class="g2" style="margin-top:8px">
+    <div class="f"><label>Índice ceod / COPD</label><input id="ceod_val" type="number" min="0" placeholder="Número total"></div>
+    <div class="f"><label>Índice aplicado</label>
+      <select id="ceod_tipo"><option value="">—</option><option>ceod (menor de 7 años)</option><option>COPD (7 años o más)</option></select>
+    </div>
+  </div>
+</div>
+
+<!-- HIGIENE -->
+<div class="sec">
+  <div class="sec-title">💧 III. Higiene</div>
+  <div class="rrow">
+    <div class="rq">¿Los adultos lavan / supervisan el cepillado?
+      <span class="hint">0–6 a: padres lavan · 7–9 a: supervisan · Adolescente: pregunta directa</span>
+    </div>
+    <div class="rg" id="rr_hig1">
+      <div class="rpill" onclick="sr('rr_hig1','bajo',this)">Bajo — Siempre</div>
+      <div class="rpill" onclick="sr('rr_hig1','alto',this)">Alto — A veces/Nunca</div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rq">¿Cuántas veces al día se cepilla en casa?</div>
+    <div class="rg" id="rr_hig2">
+      <div class="rpill" onclick="sr('rr_hig2','bajo',this)">Bajo — ≥ 2/día</div>
+      <div class="rpill" onclick="sr('rr_hig2','alto',this)">Alto — &lt; 2/día</div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rq">¿Se cepilla antes de ir a dormir?</div>
+    <div class="rg" id="rr_hig3">
+      <div class="rpill" onclick="sr('rr_hig3','bajo',this)">Bajo — Siempre</div>
+      <div class="rpill" onclick="sr('rr_hig3','alto',this)">Alto — A veces/Nunca</div>
+    </div>
+  </div>
+</div>
+
+<!-- DIETA -->
+<div class="sec">
+  <div class="sec-title">🥗 IV. Dieta</div>
+  <div class="rrow">
+    <div class="rq">¿Cuántas veces al día ingiere alimentos y/o líquidos azucarados?
+      <span class="hint">0–2 años: 1 o más veces = alto · 3–19 años: 4 o más veces = alto</span>
+    </div>
+    <div class="rg" id="rr_dieta1">
+      <div class="rpill" onclick="sr('rr_dieta1','bajo',this)">Bajo</div>
+      <div class="rpill" onclick="sr('rr_dieta1','alto',this)">Alto</div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rq">¿En qué momento realiza la ingesta de azucarados?</div>
+    <div class="rg" id="rr_dieta2">
+      <div class="rpill" onclick="sr('rr_dieta2','bajo',this)">Bajo — Con comidas</div>
+      <div class="rpill" onclick="sr('rr_dieta2','alto',this)">Alto — Entre comidas</div>
+    </div>
+  </div>
+  <div class="rrow">
+    <div class="rq">¿Mamadera al dormir? / ¿Azucarados tras el último cepillado?</div>
+    <div class="rg" id="rr_dieta3">
+      <div class="rpill" onclick="sr('rr_dieta3','bajo',this)">Bajo — Nunca</div>
+      <div class="rpill" onclick="sr('rr_dieta3','alto',this)">Alto — A veces/Siempre</div>
+    </div>
+  </div>
+</div>
+
+<!-- FLUORUROS -->
+<div class="sec">
+  <div class="sec-title">🛡 V. Fluoruros</div>
+  <div class="rrow">
+    <div class="rq">¿Utiliza pasta dental con 1000–1500 ppm de fluoruro?
+      <span class="hint">Sin dientes erupcionados → No aplica</span>
+    </div>
+    <div class="rg" id="rr_fluor">
+      <div class="rpill" onclick="sr('rr_fluor','bajo',this)">Bajo — Sí</div>
+      <div class="rpill" onclick="sr('rr_fluor','alto',this)">Alto — No</div>
+    </div>
+  </div>
+</div>
+
+<!-- MOTIVACIÓN -->
+<div class="sec">
+  <div class="sec-title">❤ VI. Motivación</div>
+  <div class="rrow">
+    <div class="rq">Motivación de padres/cuidadores (y adolescente) en el cuidado oral
+      <span class="hint">Considerar: higiene general, trato, cuaderno de salud, actitud en consulta</span>
+    </div>
+    <div class="rg" id="rr_motiv">
+      <div class="rpill" onclick="sr('rr_motiv','bajo',this)">Bajo — Alta motivación</div>
+      <div class="rpill" onclick="sr('rr_motiv','alto',this)">Alto — Baja motivación</div>
+    </div>
+  </div>
+</div>
+
+<!-- RIESGO TOTAL + OCLUSIÓN + DERIVACIONES -->
+<div class="sec" style="border-color:#93c5fd">
+  <div class="sec-title">📊 Categorización del riesgo total</div>
+  <p class="hint" style="margin-bottom:6px;font-size:10px">
+    <strong>Alto automático</strong> si: anamnesis o condición clínica con ≥1 alta; o ≥2 de higiene/dieta/fluoruros/motivación en alto. &nbsp;|&nbsp;
+    <strong>Bajo</strong> si anamnesis y condición clínica en bajo y ≥3 de los otros ámbitos en bajo.
+  </p>
+  <div class="rresult">
+    <div class="rrbtn" id="rb_bajo" onclick="selRisk('bajo')">✓ Bajo riesgo</div>
+    <div class="rrbtn" id="rb_alto" onclick="selRisk('alto')">⚠ Alto riesgo</div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="f">
+    <label>Diagnósticos clínicos</label>
+    <textarea id="diagnosticos" placeholder="ej. Caries temprana de la infancia severa..."></textarea>
+  </div>
+
+  <div class="divider"></div>
+  <div class="f">
+    <label>Oclusión, malos hábitos</label>
+    <textarea id="oclusion" placeholder="ej. Escalón mesial molar bilateral. Mesioclusión canina derecha y neutroclusión canina izquierda. Overjet y overbite disminuidos. Interposición lingual, onicofagia..."></textarea>
+  </div>
+
+  <div class="divider"></div>
+  <p style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:6px">Derivaciones indicadas</p>
+  <div class="der-grid">
+    <div class="der-item"><input type="checkbox" id="der_orto"><label for="der_orto">Ortodoncia</label></div>
+    <div class="der-item"><input type="checkbox" id="der_cir"><label for="der_cir">Cirugía maxilofacial</label></div>
+    <div class="der-item"><input type="checkbox" id="der_endo"><label for="der_endo">Endodoncia</label></div>
+    <div class="der-item"><input type="checkbox" id="der_rehab"><label for="der_rehab">Rehabilitación oral</label></div>
+    <div class="der-item"><input type="checkbox" id="der_ttm"><label for="der_ttm">Trastorno temporomandibular y dolor orofacial</label></div>
+    <div class="der-item"><input type="checkbox" id="der_ped"><label for="der_ped">Pediatría</label></div>
+    <div class="der-item"><input type="checkbox" id="der_orl"><label for="der_orl">Otorrinolaringología</label></div>
+    <div class="der-item"><input type="checkbox" id="der_fono"><label for="der_fono">Fonoaudiología</label></div>
+    <div class="der-item"><input type="checkbox" id="der_psico"><label for="der_psico">Psicología</label></div>
+    <div class="der-otros">
+      <input type="checkbox" id="der_otros">
+      <label for="der_otros" style="white-space:nowrap;font-size:12px">Otros:</label>
+      <input type="text" id="der_otros_txt" placeholder="Especificar...">
+    </div>
+  </div>
+</div>
+
+<!-- RESUMEN -->
+<div class="sec" style="border-color:#93c5fd">
+  <div class="res-head">
+    <div class="sec-title">📝 Resumen clínico</div>
+    <div class="res-btns">
+      <button class="btn" onclick="regenerar()">↻ Regenerar</button>
+      <button class="btn btn-primary" onclick="copiar()">📋 Copiar texto</button>
+    </div>
+  </div>
+  <textarea id="resumen" rows="5"></textarea>
+  <p class="res-note">El texto se arma solo a medida que completas el formulario. Puedes editarlo; si lo editas, usa “Regenerar” para volver a armarlo automáticamente.</p>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='cero_eval_v4';
+const risks={};
+let manual=false;
+const RF=['rr_saliva','rr_disc','rr_caries','rr_encias','rr_hig1','rr_hig2','rr_hig3','rr_dieta1','rr_dieta2','rr_dieta3','rr_fluor','rr_motiv'];
+const TF=['sexo','edad','salud','medicamentos','alergias','piaget','wright','denticion','gingival','ceod_val','ceod_tipo','oclusion','der_otros_txt','resumen','motivo_corto','motivo_largo','diagnosticos'];
+const CF=['der_orto','der_cir','der_endo','der_rehab','der_ttm','der_ped','der_orl','der_fono','der_psico','der_otros'];
+const DER={der_orto:'Ortodoncia',der_cir:'Cirugía maxilofacial',der_endo:'Endodoncia',der_rehab:'Rehabilitación oral',der_ttm:'Trastorno temporomandibular y dolor orofacial',der_ped:'Pediatría',der_orl:'Otorrinolaringología',der_fono:'Fonoaudiología',der_psico:'Psicología'};
+
+const gv=id=>(document.getElementById(id).value||'').trim();
+function frase(t){t=t.trim();if(!t)return'';t=t.charAt(0).toUpperCase()+t.slice(1);return /[.!?]$/.test(t)?t:t+'.'}
+
+function generarTexto(){
+  const p=[];
+  let s='Paciente';
+  if(gv('sexo'))s+=' género '+gv('sexo').toLowerCase();
+  if(gv('edad'))s+=' '+gv('edad');
+  p.push(s+'.');
+  if(gv('piaget'))p.push('Etapa '+gv('piaget').toLowerCase()+' según Piaget.');
+  if(gv('wright'))p.push(gv('wright')+' según Wright.');
+  if(gv('salud'))p.push(frase(gv('salud')));
+  if(gv('medicamentos'))p.push(frase('Medicamentos: '+gv('medicamentos')));
+  if(gv('alergias'))p.push(frase('Alergias: '+gv('alergias')));
+  const mc=[];
+  if(gv('motivo_corto'))mc.push(frase(gv('motivo_corto')));
+  if(gv('motivo_largo'))mc.push(frase(gv('motivo_largo')));
+  if(mc.length)p.push('Motivo de consulta: '+mc.join(' '));
+  const cl=[];
+  if(gv('denticion'))cl.push('Dentición '+gv('denticion')+'.');
+  if(gv('gingival'))cl.push(frase(gv('gingival')));
+  if(risks.riesgo_total==='alto')cl.push('Alto riesgo cariogénico.');
+  if(risks.riesgo_total==='bajo')cl.push('Bajo riesgo cariogénico.');
+  if(gv('diagnosticos'))cl.push(frase(gv('diagnosticos')));
+  if(gv('oclusion'))cl.push(frase(gv('oclusion')));
+  if(cl.length){cl[0]='Clínica: '+cl[0];p.push(...cl)}
+  const ders=Object.keys(DER).filter(id=>document.getElementById(id).checked).map(id=>DER[id]);
+  if(document.getElementById('der_otros').checked){ders.push(gv('der_otros_txt')||'Otros')}
+  if(ders.length)p.push('Se realizan las siguientes derivaciones: '+ders.join(', ')+'.');
+  else p.push('No se indican derivaciones.');
+  return p.join(' ');
+}
+function autoResize(){const t=document.getElementById('resumen');t.style.height='auto';t.style.height=Math.max(90,t.scrollHeight+2)+'px'}
+function actualizar(){
+  if(manual){autoResize();return}
+  document.getElementById('resumen').value=generarTexto();
+  autoResize();
+}
+function regenerar(){manual=false;actualizar();toast('Resumen regenerado ✓')}
+function copiar(){
+  const t=document.getElementById('resumen');
+  const ok=()=>toast('Texto copiado ✓');
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t.value).then(ok).catch(()=>{t.select();document.execCommand('copy');ok()})}
+  else{t.select();document.execCommand('copy');ok()}
+}
+
+function sr(gid,v,el){
+  risks[gid]=v;
+  document.querySelectorAll('#'+gid+' .rpill').forEach(p=>p.classList.remove('sl','sh'));
+  el.classList.add(v==='bajo'?'sl':'sh');
+}
+function selRisk(v){
+  risks.riesgo_total=v;
+  document.getElementById('rb_bajo').className='rrbtn'+(v==='bajo'?' sl':'');
+  document.getElementById('rb_alto').className='rrbtn'+(v==='alto'?' sh':'');
+  const b=document.getElementById('badge');
+  b.textContent=v==='bajo'?'Bajo riesgo':'Alto riesgo';
+  b.className='risk-badge '+(v==='bajo'?'low':'high');
+  actualizar();
+}
+function marcarImpresion(){
+  document.querySelectorAll('.der-item').forEach(el=>el.classList.toggle('chk',el.querySelector('input').checked));
+  const o=document.querySelector('.der-otros');o.classList.toggle('chk',document.getElementById('der_otros').checked);
+  autoResize();
+}
+function recargar(d){
+  TF.forEach(id=>{const el=document.getElementById(id);if(el)el.value=d[id]||''});
+  CF.forEach(id=>{const el=document.getElementById(id);if(el)el.checked=!!d[id]});
+  RF.forEach(id=>{
+    const v=d[id]||'';risks[id]=v;
+    document.querySelectorAll('#'+id+' .rpill').forEach(p=>{p.classList.remove('sl','sh');if(v==='bajo'&&p.textContent.includes('Bajo'))p.classList.add('sl');if(v==='alto'&&p.textContent.includes('Alto'))p.classList.add('sh')});
+  });
+  manual=!!d.manual;
+  if(d.riesgo_total){risks.riesgo_total=d.riesgo_total;selRisk(d.riesgo_total)}
+  actualizar();
+}
+function recopilar(){
+  const d={};
+  TF.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value});
+  CF.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.checked});
+  RF.forEach(id=>{d[id]=risks[id]||''});
+  d.riesgo_total=risks.riesgo_total||'';
+  d.manual=manual;
+  return d;
+}
+function guardar(){localStorage.setItem(KEY,JSON.stringify(recopilar()));toast('Guardado ✓')}
+function limpiar(){if(!confirm('¿Limpiar todos los campos?'))return;localStorage.removeItem(KEY);location.reload()}
+function imprimirColor(){document.body.classList.remove('bw');marcarImpresion();window.print()}
+function imprimirBN(){document.body.classList.add('bw');marcarImpresion();window.print();setTimeout(()=>document.body.classList.remove('bw'),1000)}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+document.addEventListener('input',e=>{if(e.target.id==='resumen'){manual=true;autoResize()}else{actualizar()}});
+document.addEventListener('change',e=>{if(e.target.id!=='resumen')actualizar()});
+window.addEventListener('beforeprint',marcarImpresion);
+
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)recargar(d);else actualizar()}catch(e){actualizar()}
+</script>
+</body>
+</html>

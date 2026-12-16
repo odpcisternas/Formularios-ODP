@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificado de Atención Odontológica</title>
+<style>
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .page { box-shadow: none; border: none; margin: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #c8c8c8;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  .toolbar {
+    width: 215.9mm;
+    max-width: 100%;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    border: 1px solid #555;
+    background: #fff;
+  }
+  .btn:hover { background: #eee; }
+  .btn-print { background: #1a4e8a; color: #fff; border-color: #1a4e8a; }
+  .btn-print:hover { background: #153e70; }
+  .page {
+    width: 215.9mm;
+    min-height: 279.4mm;
+    background: #fff;
+    box-shadow: 0 3px 16px rgba(0,0,0,0.25);
+    padding: 16mm 20mm 16mm 20mm;
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6mm;
+  }
+  .clinic-editable {
+    font-size: 11px;
+    color: #555;
+    font-style: italic;
+    outline: none;
+    border-bottom: 1px dashed #aaa;
+    display: inline-block;
+    min-width: 180px;
+    margin-bottom: 3px;
+  }
+  .clinic-editable:focus { border-bottom-color: #1a4e8a; background: #f0f6ff; }
+  .header-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #1a4e8a;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .header-subtitle { font-size: 10px; color: #888; margin-top: 2px; font-style: italic; }
+  .header-right { text-align: right; margin-left: 16px; }
+  .folio-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; color: #999; }
+  .folio-input {
+    border: 1px solid #bbb;
+    padding: 2px 8px;
+    width: 80px;
+    text-align: center;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    display: block;
+    margin-top: 2px;
+    margin-left: auto;
+    outline: none;
+  }
+  .folio-input:focus { border-color: #1a4e8a; }
+  .fecha-emision { margin-top: 5px; font-size: 10px; color: #999; }
+  .divider-top { border: none; border-top: 3px solid #1a4e8a; margin-bottom: 7mm; }
+
+  .cert-body { font-size: 12.5px; color: #111; line-height: 2; flex: 1; }
+  .cert-body p { margin-bottom: 5mm; text-align: justify; }
+
+  .inline-field {
+    display: inline-block;
+    border: none;
+    border-bottom: 1.5px solid #1a4e8a;
+    outline: none;
+    font-size: 12.5px;
+    font-family: Arial, sans-serif;
+    color: #111;
+    background: transparent;
+    padding: 0 2px;
+    vertical-align: baseline;
+    line-height: inherit;
+  }
+  .inline-field:focus { background: #eef4ff; border-bottom-color: #0d3060; }
+  select.inline-field { cursor: pointer; appearance: none; -webkit-appearance: none; }
+
+  .obs-label {
+    font-size: 9.5px;
+    font-weight: bold;
+    color: #1a4e8a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+  }
+  .obs-box { border: 1.5px solid #aabcd8; background: #f5f8ff; border-radius: 3px; margin-bottom: 6mm; }
+  .obs-textarea {
+    width: 100%;
+    min-height: 58px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: #111;
+    resize: vertical;
+    padding: 7px 10px;
+    line-height: 1.6;
+  }
+
+  .lugar-fecha { font-size: 12.5px; color: #111; margin-bottom: 7mm; line-height: 2; }
+  .cierre { font-size: 12.5px; color: #111; line-height: 1.9; text-align: justify; margin-bottom: 10mm; }
+
+  /* FIRMA — solo la de la doctora, centrada */
+  .firma-wrap { display: flex; justify-content: center; margin-top: auto; }
+  .firma-box { text-align: center; min-width: 220px; }
+  .firma-espacio { height: 44px; border-bottom: 1.5px solid #1a4e8a; }
+  .firma-nombre { font-size: 12.5px; font-weight: bold; color: #111; margin-top: 5px; }
+  .firma-cargo  { font-size: 10.5px; color: #555; font-style: italic; }
+  .firma-centro { font-size: 10px; color: #777; margin-top: 2px; }
+
+  .footer {
+    border-top: 1px solid #ccc;
+    margin-top: 8mm;
+    padding-top: 4mm;
+    text-align: center;
+    font-size: 9px;
+    color: #aaa;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+  <button class="btn" onclick="limpiar()">↺ Limpiar</button>
+</div>
+
+<div class="page">
+
+  <!-- ENCABEZADO -->
+  <div class="header">
+    <div>
+      <div><span class="clinic-editable" contenteditable="true">Nombre del centro odontológico</span></div>
+      <div class="header-title">Certificado de Atención Odontológica</div>
+      <div class="header-subtitle">Documento oficial — Evaluación y/o Tratamiento Dental</div>
+    </div>
+    <div class="header-right">
+      <div class="folio-label">N° Folio</div>
+      <input class="folio-input" type="text" placeholder="______" id="folio">
+      <div class="fecha-emision">Emitido el: <span id="fecha-hoy"></span></div>
+    </div>
+  </div>
+
+  <hr class="divider-top">
+
+  <!-- CUERPO -->
+  <div class="cert-body">
+
+    <p>
+      Certifico que el/la paciente
+      <input class="inline-field" style="width:230px;" type="text" placeholder="Nombre completo del paciente" id="nombre">,
+      RUT <input class="inline-field" style="width:115px;" type="text" placeholder="12.345.678-9" id="rut">,
+      asistió a una atención odontológica en el centro
+      <span contenteditable="true" style="display:inline-block; border-bottom:1.5px solid #1a4e8a; outline:none; min-width:150px; padding:0 2px; font-style:italic;" id="centro-texto">nombre del centro</span>
+      el día
+      <input class="inline-field" style="width:112px;" type="text" placeholder="DD/MM/AAAA" id="fecha-atencion">,
+      en el horario de las
+      <input class="inline-field" style="width:58px;" type="text" placeholder="HH:MM" id="hora-inicio">
+      hasta las
+      <input class="inline-field" style="width:58px;" type="text" placeholder="HH:MM" id="hora-fin">
+      horas.
+    </p>
+
+    <p>
+      La atención correspondió a:
+      <select class="inline-field" style="width:230px;" id="tipo-atencion">
+        <option value="">— seleccionar tipo —</option>
+        <option>evaluación y diagnóstico odontológico</option>
+        <option>tratamiento odontológico</option>
+        <option>control post-tratamiento odontológico</option>
+        <option>urgencia odontológica</option>
+      </select>.
+    </p>
+
+  </div>
+
+  <!-- OBSERVACIONES -->
+  <div style="margin-bottom:6mm;">
+    <div class="obs-label">Observaciones especiales</div>
+    <div class="obs-box">
+      <textarea class="obs-textarea" placeholder="Escriba aquí cualquier observación, indicación o antecedente relevante (opcional)..." id="obs"></textarea>
+    </div>
+  </div>
+
+  <!-- LUGAR Y FECHA -->
+  <div class="lugar-fecha">
+    Se extiende el presente certificado en la ciudad de
+    <input class="inline-field" style="width:140px;" type="text" placeholder="ciudad" id="ciudad">,
+    a
+    <input class="inline-field" style="width:36px;" type="text" id="dia-cert">
+    de
+    <input class="inline-field" style="width:100px;" type="text" id="mes-cert">
+    de
+    <input class="inline-field" style="width:56px;" type="text" id="anio-cert">.
+  </div>
+
+  <!-- CIERRE -->
+  <div class="cierre">
+    Se entrega el presente certificado para los fines que el paciente y/o sus padres y/o representante legal estime conveniente.
+  </div>
+
+  <!-- FIRMA DOCTORA -->
+  <div class="firma-wrap">
+    <div class="firma-box">
+      <div class="firma-espacio"></div>
+      <div class="firma-nombre">Dra. María José Cisternas</div>
+      <div class="firma-cargo">Cirujano Dentista — Odontopediatra</div>
+      <div class="firma-centro" id="firma-centro-nombre"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Este certificado es válido únicamente con la firma y timbre del profesional emisor.
+  </div>
+
+</div>
+
+<script>
+  const hoy = new Date();
+  const dd  = String(hoy.getDate()).padStart(2,'0');
+  const mm  = String(hoy.getMonth()+1).padStart(2,'0');
+  const yy  = hoy.getFullYear();
+  document.getElementById('fecha-hoy').textContent = dd+'/'+mm+'/'+yy;
+
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('dia-cert').value  = hoy.getDate();
+  document.getElementById('mes-cert').value  = meses[hoy.getMonth()];
+  document.getElementById('anio-cert').value = yy;
+
+  // Sincronizar nombre del centro en la firma
+  document.getElementById('centro-texto').addEventListener('input', function() {
+    document.getElementById('firma-centro-nombre').textContent = this.textContent.trim();
+  });
+  document.querySelectorAll('.clinic-editable').forEach(el => {
+    el.addEventListener('input', function() {
+      document.getElementById('firma-centro-nombre').textContent = this.textContent.trim();
+    });
+  });
+
+  function limpiar() {
+    ['nombre','rut','fecha-atencion','hora-inicio','hora-fin','obs','folio','ciudad'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('tipo-atencion').selectedIndex = 0;
+    document.getElementById('dia-cert').value  = new Date().getDate();
+    document.getElementById('mes-cert').value  = meses[new Date().getMonth()];
+    document.getElementById('anio-cert').value = new Date().getFullYear();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acceso | Formularios ODP</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0b1d3a;
+    font-family: Arial, sans-serif;
+    color: #d7dbe2;
+}
+
+.login {
+    width: 90%;
+    max-width: 390px;
+    padding: 40px 30px;
+    background: #13294b;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,.3);
+}
+
+h1 {
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+p {
+    color: #c9ced6;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #49617f;
+    border-radius: 10px;
+    background: #0b1d3a;
+    color: white;
+    font-size: 22px;
+    text-align: center;
+    letter-spacing: 8px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 10px;
+    background: #d7dbe2;
+    color: #0b1d3a;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#error {
+    color: #ffb3b3;
+    font-size: 14px;
+    margin-top: 15px;
+    min-height: 18px;
+}
+</style>
+</head>
+<body>
+
+<div class="login">
+    <h1>Formularios ODP</h1>
+    <p>Dra. María José Cisternas</p>
+
+    <input
+        type="password"
+        id="pin"
+        maxlength="6"
+        inputmode="numeric"
+        placeholder="••••••"
+        autocomplete="off"
+    >
+
+    <button onclick="ingresar()">Ingresar</button>
+
+    <div id="error"></div>
+</div>
+
+<script>
+function ingresar() {
+    const pin = document.getElementById("pin").value;
+
+    if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
+        document.getElementById("error").textContent =
+            "Ingresa un PIN de 6 dígitos.";
+        return;
+    }
+
+    // Acceso provisional: solo valida el formato.
+    // La autenticación real debe implementarse en un servicio externo.
+    document.getElementById("error").textContent =
+        "El acceso protegido aún no está configurado.";
+}
+</script>
+
+</body>
+</html>

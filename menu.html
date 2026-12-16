@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formularios ODP Dra. María José Cisternas</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b1d3a;
+    color: #c9ced6;
+}
+
+.container {
+    max-width: 1300px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #d7dbe2;
+    margin-bottom: 50px;
+    font-size: 34px;
+    line-height: 1.3;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 25px;
+}
+
+.item {
+    background: #13294b;
+    border-radius: 18px;
+    padding: 30px 20px;
+    text-decoration: none;
+    color: #c9ced6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: 0.2s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    min-height: 150px;
+}
+
+.item:hover {
+    background: #1a3a68;
+    transform: translateY(-4px);
+}
+
+.icon {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+.text {
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+@media(max-width:1000px) {
+    .menu {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media(max-width:600px) {
+    .menu {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Formularios ODP<br>Dra. María José Cisternas</h1>
+
+<div class="menu">
+
+<a class="item" href="cero_evaluacion.html">
+<div class="icon">📋</div>
+<div class="text">Evaluación</div>
+</a>
+
+<a class="item" href="cero_prevencion.html">
+<div class="icon">🪥</div>
+<div class="text">Tratamiento preventivo</div>
+</a>
+
+<a class="item" href="Consentimiento_Informado_FDP.html">
+<div class="icon">🦷</div>
+<div class="text">Consentimiento informado FDP</div>
+</a>
+
+<a class="item" href="afiche-tda-1-prevencion.html">
+<div class="icon">🥊</div>
+<div class="text">Prevención TDA</div>
+</a>
+
+<a class="item" href="afiche-tda-2-postcuidados.html">
+<div class="icon">🩹</div>
+<div class="text">Cuidados TDA</div>
+</a>
+
+<a class="item" href="receta_odontopediatria.html">
+<div class="icon">🧾</div>
+<div class="text">Receta ODP</div>
+</a>
+
+<a class="item" href="certificadodientes.html">
+<div class="icon">🐭</div>
+<div class="text">Certificado entrega dientes</div>
+</a>
+
+<a class="item" href="calendario_cepillado.html">
+<div class="icon">📅</div>
+<div class="text">Calendario cepillado</div>
+</a>
+
+<a class="item" href="certificado_dental.html">
+<div class="icon">🏫</div>
+<div class="text">Certificado de asistencia</div>
+</a>
+
+</div>
+</div>
+</body>
+</html>
